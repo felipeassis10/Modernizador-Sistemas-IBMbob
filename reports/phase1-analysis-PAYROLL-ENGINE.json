@@ -1,0 +1,3569 @@
+{
+  "programId": "PAYROLL-ENGINE",
+  "author": "LEGACY-SYSTEMS-CORP",
+  "dateWritten": "1987-03-15",
+  "sourceFile": "cobol-samples/PAYROLL-ENGINE.cbl",
+  "totalLines": 519,
+  "commentLines": 10,
+  "codeLines": 464,
+  "divisions": {
+    "identification": true,
+    "environment": true,
+    "data": true,
+    "procedure": true
+  },
+  "fileDescriptors": [
+    {
+      "name": "EMPLOYEE-FILE",
+      "assignTo": "EMPFILE",
+      "organization": "INDEXED",
+      "accessMode": "DYNAMIC",
+      "alternateKeys": [
+        "EMP-SSN"
+      ],
+      "lineNumber": 24,
+      "recordKey": "EMP-ID",
+      "fileStatus": "WS-EMP-FILE-STATUS",
+      "record": {
+        "level": 1,
+        "name": "EMPLOYEE-RECORD",
+        "dataType": "GROUP",
+        "isGroup": true,
+        "children": [
+          {
+            "level": 5,
+            "name": "EMP-ID",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 49,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-SSN",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 50,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-NAME",
+            "dataType": "GROUP",
+            "isGroup": true,
+            "children": [
+              {
+                "level": 10,
+                "name": "EMP-LAST-NAME",
+                "dataType": "ALPHANUMERIC",
+                "isGroup": false,
+                "children": [],
+                "conditionNames": [],
+                "lineNumber": 52,
+                "section": "FILE",
+                "picture": "X",
+                "byteLength": 1,
+                "decimalPlaces": 0,
+                "isSigned": false
+              },
+              {
+                "level": 10,
+                "name": "EMP-FIRST-NAME",
+                "dataType": "ALPHANUMERIC",
+                "isGroup": false,
+                "children": [],
+                "conditionNames": [],
+                "lineNumber": 53,
+                "section": "FILE",
+                "picture": "X",
+                "byteLength": 1,
+                "decimalPlaces": 0,
+                "isSigned": false
+              },
+              {
+                "level": 10,
+                "name": "EMP-MIDDLE-INIT",
+                "dataType": "ALPHANUMERIC",
+                "isGroup": false,
+                "children": [],
+                "conditionNames": [],
+                "lineNumber": 54,
+                "section": "FILE",
+                "picture": "X",
+                "byteLength": 1,
+                "decimalPlaces": 0,
+                "isSigned": false
+              }
+            ],
+            "conditionNames": [],
+            "lineNumber": 51,
+            "section": "FILE"
+          },
+          {
+            "level": 5,
+            "name": "EMP-DEPARTMENT",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 55,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-JOB-CODE",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 56,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-STATUS",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [
+              {
+                "level": 88,
+                "name": "EMP-ACTIVE",
+                "value": "A",
+                "lineNumber": 58
+              },
+              {
+                "level": 88,
+                "name": "EMP-INACTIVE",
+                "value": "I",
+                "lineNumber": 59
+              },
+              {
+                "level": 88,
+                "name": "EMP-TERMINATED",
+                "value": "T",
+                "lineNumber": 60
+              }
+            ],
+            "lineNumber": 57,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-PAY-TYPE",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [
+              {
+                "level": 88,
+                "name": "EMP-SALARIED",
+                "value": "S",
+                "lineNumber": 62
+              },
+              {
+                "level": 88,
+                "name": "EMP-HOURLY",
+                "value": "H",
+                "lineNumber": 63
+              },
+              {
+                "level": 88,
+                "name": "EMP-CONTRACT",
+                "value": "C",
+                "lineNumber": 64
+              }
+            ],
+            "lineNumber": 61,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-BASE-SALARY",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 65,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-HOURLY-RATE",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 66,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-OVERTIME-RATE",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 67,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-HIRE-DATE",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 68,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-TAX-STATE",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 69,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-FEDERAL-EXEMPT",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 70,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-STATE-EXEMPT",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 71,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-MARITAL-STATUS",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [
+              {
+                "level": 88,
+                "name": "EMP-SINGLE",
+                "value": "S",
+                "lineNumber": 73
+              },
+              {
+                "level": 88,
+                "name": "EMP-MARRIED",
+                "value": "M",
+                "lineNumber": 74
+              },
+              {
+                "level": 88,
+                "name": "EMP-HEAD-HOUSE",
+                "value": "H",
+                "lineNumber": 75
+              }
+            ],
+            "lineNumber": 72,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-HEALTH-PLAN",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 76,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-DENTAL-PLAN",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 77,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-VISION-PLAN",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 78,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-401K-PERCENT",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 79,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "EMP-UNION-CODE",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 80,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "FILLER",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 81,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          }
+        ],
+        "conditionNames": [],
+        "lineNumber": 48,
+        "section": "FILE"
+      }
+    },
+    {
+      "name": "PAYROLL-OUTPUT",
+      "assignTo": "PAYFILE",
+      "organization": "SEQUENTIAL",
+      "accessMode": "SEQUENTIAL",
+      "alternateKeys": [],
+      "lineNumber": 31,
+      "fileStatus": "WS-PAY-FILE-STATUS",
+      "record": {
+        "level": 1,
+        "name": "PAYROLL-RECORD",
+        "dataType": "GROUP",
+        "isGroup": true,
+        "children": [
+          {
+            "level": 5,
+            "name": "PAY-EMP-ID",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 87,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-PERIOD-START",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 88,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-PERIOD-END",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 89,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-GROSS",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 90,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-REGULAR-HOURS",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 91,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-OVERTIME-HOURS",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 92,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-FEDERAL-TAX",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 93,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-STATE-TAX",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 94,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-SOCIAL-SEC",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 95,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-MEDICARE",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 96,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-HEALTH-DED",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 97,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-DENTAL-DED",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 98,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-VISION-DED",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 99,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-401K-DED",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 100,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-UNION-DUES",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 101,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-NET",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 102,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "PAY-CHECK-NUM",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 103,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "FILLER",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 104,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          }
+        ],
+        "conditionNames": [],
+        "lineNumber": 86,
+        "section": "FILE"
+      }
+    },
+    {
+      "name": "TAX-TABLE-FILE",
+      "assignTo": "TAXTABLE",
+      "organization": "INDEXED",
+      "accessMode": "RANDOM",
+      "alternateKeys": [],
+      "lineNumber": 36,
+      "recordKey": "TAX-BRACKET-KEY",
+      "fileStatus": "WS-TAX-FILE-STATUS",
+      "record": {
+        "level": 1,
+        "name": "TAX-TABLE-RECORD",
+        "dataType": "GROUP",
+        "isGroup": true,
+        "children": [
+          {
+            "level": 5,
+            "name": "TAX-BRACKET-KEY",
+            "dataType": "GROUP",
+            "isGroup": true,
+            "children": [
+              {
+                "level": 10,
+                "name": "TAX-YEAR",
+                "dataType": "NUMERIC",
+                "isGroup": false,
+                "children": [],
+                "conditionNames": [],
+                "lineNumber": 111,
+                "section": "FILE",
+                "picture": "9",
+                "byteLength": 1,
+                "decimalPlaces": 0,
+                "isSigned": false
+              },
+              {
+                "level": 10,
+                "name": "TAX-FILING-STATUS",
+                "dataType": "ALPHANUMERIC",
+                "isGroup": false,
+                "children": [],
+                "conditionNames": [],
+                "lineNumber": 112,
+                "section": "FILE",
+                "picture": "X",
+                "byteLength": 1,
+                "decimalPlaces": 0,
+                "isSigned": false
+              },
+              {
+                "level": 10,
+                "name": "TAX-BRACKET-NUM",
+                "dataType": "NUMERIC",
+                "isGroup": false,
+                "children": [],
+                "conditionNames": [],
+                "lineNumber": 113,
+                "section": "FILE",
+                "picture": "9",
+                "byteLength": 1,
+                "decimalPlaces": 0,
+                "isSigned": false
+              }
+            ],
+            "conditionNames": [],
+            "lineNumber": 110,
+            "section": "FILE"
+          },
+          {
+            "level": 5,
+            "name": "TAX-INCOME-FROM",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 114,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "TAX-INCOME-TO",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 115,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "TAX-RATE",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 116,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "TAX-BASE-AMOUNT",
+            "dataType": "NUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 117,
+            "section": "FILE",
+            "picture": "9",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          },
+          {
+            "level": 5,
+            "name": "FILLER",
+            "dataType": "ALPHANUMERIC",
+            "isGroup": false,
+            "children": [],
+            "conditionNames": [],
+            "lineNumber": 118,
+            "section": "FILE",
+            "picture": "X",
+            "byteLength": 1,
+            "decimalPlaces": 0,
+            "isSigned": false
+          }
+        ],
+        "conditionNames": [],
+        "lineNumber": 109,
+        "section": "FILE"
+      }
+    }
+  ],
+  "workingStorageItems": [
+    {
+      "level": 1,
+      "name": "WS-FILE-STATUSES",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-EMP-FILE-STATUS",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 123,
+          "section": "WORKING_STORAGE",
+          "value": "SPACES",
+          "picture": "XX",
+          "byteLength": 2,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-PAY-FILE-STATUS",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 124,
+          "section": "WORKING_STORAGE",
+          "value": "SPACES",
+          "picture": "XX",
+          "byteLength": 2,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-TAX-FILE-STATUS",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 125,
+          "section": "WORKING_STORAGE",
+          "value": "SPACES",
+          "picture": "XX",
+          "byteLength": 2,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 122,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-PROGRAM-CONTROL",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-RETURN-CODE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 128,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-ERROR-FLAG",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [
+            {
+              "level": 88,
+              "name": "WS-NO-ERROR",
+              "value": "N",
+              "lineNumber": 130
+            },
+            {
+              "level": 88,
+              "name": "WS-HAS-ERROR",
+              "value": "Y",
+              "lineNumber": 131
+            }
+          ],
+          "lineNumber": 129,
+          "section": "WORKING_STORAGE",
+          "value": "N",
+          "picture": "X",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-EOF-FLAG",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [
+            {
+              "level": 88,
+              "name": "WS-EOF",
+              "value": "Y",
+              "lineNumber": 133
+            }
+          ],
+          "lineNumber": 132,
+          "section": "WORKING_STORAGE",
+          "value": "N",
+          "picture": "X",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-RECORDS-PROC",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 134,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-RECORDS-ERR",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 135,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-CURRENT-DATE",
+          "dataType": "GROUP",
+          "isGroup": true,
+          "children": [
+            {
+              "level": 10,
+              "name": "WS-CURR-YEAR",
+              "dataType": "NUMERIC",
+              "isGroup": false,
+              "children": [],
+              "conditionNames": [],
+              "lineNumber": 137,
+              "section": "WORKING_STORAGE",
+              "picture": "9",
+              "byteLength": 1,
+              "decimalPlaces": 0,
+              "isSigned": false
+            },
+            {
+              "level": 10,
+              "name": "WS-CURR-MONTH",
+              "dataType": "NUMERIC",
+              "isGroup": false,
+              "children": [],
+              "conditionNames": [],
+              "lineNumber": 138,
+              "section": "WORKING_STORAGE",
+              "picture": "9",
+              "byteLength": 1,
+              "decimalPlaces": 0,
+              "isSigned": false
+            },
+            {
+              "level": 10,
+              "name": "WS-CURR-DAY",
+              "dataType": "NUMERIC",
+              "isGroup": false,
+              "children": [],
+              "conditionNames": [],
+              "lineNumber": 139,
+              "section": "WORKING_STORAGE",
+              "picture": "9",
+              "byteLength": 1,
+              "decimalPlaces": 0,
+              "isSigned": false
+            }
+          ],
+          "conditionNames": [],
+          "lineNumber": 136,
+          "section": "WORKING_STORAGE"
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 127,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-CALCULATION-FIELDS",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-ANNUAL-SALARY",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 142,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-PERIOD-GROSS",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 143,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-REGULAR-PAY",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 144,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-OVERTIME-PAY",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 145,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-REGULAR-HOURS",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 146,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-OVERTIME-HOURS",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 147,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-STANDARD-HOURS",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 148,
+          "section": "WORKING_STORAGE",
+          "value": "80.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-OT-THRESHOLD",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 149,
+          "section": "WORKING_STORAGE",
+          "value": "80.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-PERIODS-PER-YEAR",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 150,
+          "section": "WORKING_STORAGE",
+          "value": "26",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-TOTAL-HOURS",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 151,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 141,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-TAX-CALCULATION",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-TAXABLE-INCOME",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 154,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-FEDERAL-TAX-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 155,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-STATE-TAX-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 156,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-FICA-WAGES",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 157,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-SOCIAL-SEC-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 158,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-MEDICARE-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 159,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-SS-WAGE-BASE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 160,
+          "section": "WORKING_STORAGE",
+          "value": "160200.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-SS-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 161,
+          "section": "WORKING_STORAGE",
+          "value": "6.2000",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-MEDICARE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 162,
+          "section": "WORKING_STORAGE",
+          "value": "1.4500",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-ADD-MEDICARE-RT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 163,
+          "section": "WORKING_STORAGE",
+          "value": "0.9000",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-ADD-MEDICARE-THR",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 164,
+          "section": "WORKING_STORAGE",
+          "value": "200000.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-ANNUAL-GROSS-YTD",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 165,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-FEDERAL-EXEMPT-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 166,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-EXEMPTION-VALUE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 167,
+          "section": "WORKING_STORAGE",
+          "value": "4850.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 153,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-BENEFIT-DEDUCTIONS",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-HEALTH-DED-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 170,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-DENTAL-DED-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 171,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-VISION-DED-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 172,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-401K-DED-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 173,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-UNION-DUES-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 174,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-TOTAL-DED",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 175,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 169,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-BENEFIT-RATES",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-HEALTH-PPO-EE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 178,
+          "section": "WORKING_STORAGE",
+          "value": "185.50",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-HEALTH-PPO-FAM",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 179,
+          "section": "WORKING_STORAGE",
+          "value": "520.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-HEALTH-HMO-EE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 180,
+          "section": "WORKING_STORAGE",
+          "value": "95.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-HEALTH-HMO-FAM",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 181,
+          "section": "WORKING_STORAGE",
+          "value": "280.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-DENTAL-SINGLE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 182,
+          "section": "WORKING_STORAGE",
+          "value": "22.50",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-DENTAL-FAMILY",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 183,
+          "section": "WORKING_STORAGE",
+          "value": "67.50",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-VISION-SINGLE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 184,
+          "section": "WORKING_STORAGE",
+          "value": "8.75",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-VISION-FAMILY",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 185,
+          "section": "WORKING_STORAGE",
+          "value": "18.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 177,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-UNION-RATES",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-UNION-UAW-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 188,
+          "section": "WORKING_STORAGE",
+          "value": "35.00",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-UNION-IBT-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 189,
+          "section": "WORKING_STORAGE",
+          "value": "42.50",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-UNION-SEIU-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 190,
+          "section": "WORKING_STORAGE",
+          "value": "28.75",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 187,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-STATE-TAX-RATES",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-CA-STATE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 193,
+          "section": "WORKING_STORAGE",
+          "value": "9.3000",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-NY-STATE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 194,
+          "section": "WORKING_STORAGE",
+          "value": "6.8500",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-TX-STATE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 195,
+          "section": "WORKING_STORAGE",
+          "value": "0.0000",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-FL-STATE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 196,
+          "section": "WORKING_STORAGE",
+          "value": "0.0000",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-IL-STATE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 197,
+          "section": "WORKING_STORAGE",
+          "value": "4.9500",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-OH-STATE-RATE",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 198,
+          "section": "WORKING_STORAGE",
+          "value": "3.9900",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 192,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-NET-PAY",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-NET-PAY-AMT",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 201,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-CHECK-NUMBER",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 202,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 200,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-ERROR-MESSAGES",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-ERR-MSG",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 205,
+          "section": "WORKING_STORAGE",
+          "value": "SPACES",
+          "picture": "X",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-ERR-CODE",
+          "dataType": "ALPHANUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 206,
+          "section": "WORKING_STORAGE",
+          "value": "SPACES",
+          "picture": "X",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 204,
+      "section": "WORKING_STORAGE"
+    },
+    {
+      "level": 1,
+      "name": "WS-PERIOD-INFO",
+      "dataType": "GROUP",
+      "isGroup": true,
+      "children": [
+        {
+          "level": 5,
+          "name": "WS-PAY-PERIOD-START",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 209,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-PAY-PERIOD-END",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 210,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        },
+        {
+          "level": 5,
+          "name": "WS-PAY-YEAR",
+          "dataType": "NUMERIC",
+          "isGroup": false,
+          "children": [],
+          "conditionNames": [],
+          "lineNumber": 211,
+          "section": "WORKING_STORAGE",
+          "value": "ZERO",
+          "picture": "9",
+          "byteLength": 1,
+          "decimalPlaces": 0,
+          "isSigned": false
+        }
+      ],
+      "conditionNames": [],
+      "lineNumber": 208,
+      "section": "WORKING_STORAGE"
+    }
+  ],
+  "paragraphs": [
+    {
+      "name": "0000-MAIN-CONTROL",
+      "lineStart": 215,
+      "lineEnd": 222,
+      "statements": [
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 1000-INITIALIZATION",
+          "lineNumber": 216,
+          "operands": [
+            "1000-INITIALIZATION"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2000-PROCESS-EMPLOYEES UNTIL WS-EOF PERFORM 9000-TERMINATION STOP RUN",
+          "lineNumber": 217,
+          "operands": [
+            "2000-PROCESS-EMPLOYEES",
+            "9000-TERMINATION"
+          ]
+        }
+      ],
+      "calledBy": [],
+      "calls": [
+        "1000-INITIALIZATION",
+        "2000-PROCESS-EMPLOYEES"
+      ],
+      "complexity": 3
+    },
+    {
+      "name": "1000-INITIALIZATION",
+      "lineStart": 222,
+      "lineEnd": 239,
+      "statements": [
+        {
+          "verb": "MOVE",
+          "raw": "MOVE FUNCTION CURRENT-DATE ( 1 8 ) TO WS-CURRENT-DATE",
+          "lineNumber": 223,
+          "operands": []
+        },
+        {
+          "verb": "IF",
+          "raw": "IF WS-EMP-FILE-STATUS NOT EQUAL 00",
+          "lineNumber": 227,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE EMP-OPEN-FAIL TO WS-ERR-MSG",
+          "lineNumber": 228,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE E001 TO WS-ERR-CODE",
+          "lineNumber": 229,
+          "operands": []
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 9900-FATAL-ERROR END-IF",
+          "lineNumber": 231,
+          "operands": [
+            "9900-FATAL-ERROR"
+          ]
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-RECORDS-PROC WS-RECORDS-ERR",
+          "lineNumber": 233,
+          "operands": []
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 1100-SET-PAY-PERIOD",
+          "lineNumber": 234,
+          "operands": [
+            "1100-SET-PAY-PERIOD"
+          ]
+        },
+        {
+          "verb": "READ",
+          "raw": "READ EMPLOYEE-FILE NEXT RECORD AT END",
+          "lineNumber": 235,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "0000-MAIN-CONTROL"
+      ],
+      "calls": [
+        "9900-FATAL-ERROR",
+        "1100-SET-PAY-PERIOD"
+      ],
+      "complexity": 4
+    },
+    {
+      "name": "1100-SET-PAY-PERIOD",
+      "lineStart": 239,
+      "lineEnd": 250,
+      "statements": [
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-CURR-YEAR TO WS-PAY-YEAR",
+          "lineNumber": 240,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-PAY-PERIOD-START = ( WS-CURR-YEAR * 10000 ) + ( WS-CURR-MONTH * 100 ) + WS-CURR-DAY - 13",
+          "lineNumber": 241,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-PAY-PERIOD-END = ( WS-CURR-YEAR * 10000 ) + ( WS-CURR-MONTH * 100 ) + WS-CURR-DAY",
+          "lineNumber": 245,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "1000-INITIALIZATION"
+      ],
+      "calls": [],
+      "complexity": 3
+    },
+    {
+      "name": "2000-PROCESS-EMPLOYEES",
+      "lineStart": 250,
+      "lineEnd": 263,
+      "statements": [
+        {
+          "verb": "IF",
+          "raw": "IF EMP-ACTIVE AND NOT EMP-TERMINATED",
+          "lineNumber": 251,
+          "operands": []
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2100-CALCULATE-GROSS-PAY",
+          "lineNumber": 252,
+          "operands": [
+            "2100-CALCULATE-GROSS-PAY"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2200-CALCULATE-TAXES",
+          "lineNumber": 253,
+          "operands": [
+            "2200-CALCULATE-TAXES"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2300-CALCULATE-BENEFITS",
+          "lineNumber": 254,
+          "operands": [
+            "2300-CALCULATE-BENEFITS"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2400-CALCULATE-NET-PAY",
+          "lineNumber": 255,
+          "operands": [
+            "2400-CALCULATE-NET-PAY"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2500-WRITE-PAYROLL-RECORD",
+          "lineNumber": 256,
+          "operands": [
+            "2500-WRITE-PAYROLL-RECORD"
+          ]
+        },
+        {
+          "verb": "ADD",
+          "raw": "ADD 1 TO WS-RECORDS-PROC END-IF",
+          "lineNumber": 257,
+          "operands": []
+        },
+        {
+          "verb": "READ",
+          "raw": "READ EMPLOYEE-FILE NEXT RECORD AT END",
+          "lineNumber": 259,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "0000-MAIN-CONTROL"
+      ],
+      "calls": [
+        "2100-CALCULATE-GROSS-PAY",
+        "2200-CALCULATE-TAXES",
+        "2300-CALCULATE-BENEFITS",
+        "2400-CALCULATE-NET-PAY",
+        "2500-WRITE-PAYROLL-RECORD"
+      ],
+      "complexity": 7
+    },
+    {
+      "name": "2100-CALCULATE-GROSS-PAY",
+      "lineStart": 263,
+      "lineEnd": 276,
+      "statements": [
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-PERIOD-GROSS WS-REGULAR-PAY WS-OVERTIME-PAY WS-REGULAR-HOURS WS-OVERTIME-HOURS EVALUATE TRUE WHEN EMP-SALARIED PERFORM 2110-CALC-SALARY-GROSS WHEN EMP-HOURLY PERFORM 2120-CALC-HOURLY-GROSS WHEN EMP-CONTRACT PERFORM 2130-CALC-CONTRACT-GROSS END-EVALUATE",
+          "lineNumber": 264,
+          "operands": [
+            "2110-CALC-SALARY-GROSS",
+            "2120-CALC-HOURLY-GROSS",
+            "2130-CALC-CONTRACT-GROSS"
+          ]
+        }
+      ],
+      "calledBy": [
+        "2000-PROCESS-EMPLOYEES"
+      ],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "2110-CALC-SALARY-GROSS",
+      "lineStart": 276,
+      "lineEnd": 283,
+      "statements": [
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-PERIOD-GROSS ROUNDED = EMP-BASE-SALARY / WS-PERIODS-PER-YEAR",
+          "lineNumber": 277,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-STANDARD-HOURS TO WS-REGULAR-HOURS",
+          "lineNumber": 279,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-PERIOD-GROSS TO WS-REGULAR-PAY",
+          "lineNumber": 280,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-OVERTIME-PAY",
+          "lineNumber": 281,
+          "operands": []
+        }
+      ],
+      "calledBy": [],
+      "calls": [],
+      "complexity": 2
+    },
+    {
+      "name": "2120-CALC-HOURLY-GROSS",
+      "lineStart": 283,
+      "lineEnd": 302,
+      "statements": [
+        {
+          "verb": "ACCEPT",
+          "raw": "ACCEPT WS-TOTAL-HOURS FROM TIME-CARD-INPUT IF WS-TOTAL-HOURS > WS-OT-THRESHOLD SUBTRACT WS-OT-THRESHOLD FROM WS-TOTAL-HOURS GIVING WS-OVERTIME-HOURS MOVE WS-OT-THRESHOLD TO WS-REGULAR-HOURS ELSE MOVE WS-TOTAL-HOURS TO WS-REGULAR-HOURS MOVE ZERO TO WS-OVERTIME-HOURS END-IF COMPUTE WS-REGULAR-PAY ROUNDED = WS-REGULAR-HOURS * EMP-HOURLY-RATE IF WS-OVERTIME-HOURS > ZERO COMPUTE WS-OVERTIME-PAY ROUNDED = WS-OVERTIME-HOURS * EMP-OVERTIME-RATE * 1.5 END-IF COMPUTE WS-PERIOD-GROSS = WS-REGULAR-PAY + WS-OVERTIME-PAY",
+          "lineNumber": 284,
+          "operands": [
+            "TIME-CARD-INPUT",
+            "WS-TOTAL-HOURS"
+          ]
+        }
+      ],
+      "calledBy": [],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "2130-CALC-CONTRACT-GROSS",
+      "lineStart": 302,
+      "lineEnd": 307,
+      "statements": [
+        {
+          "verb": "MOVE",
+          "raw": "MOVE EMP-BASE-SALARY TO WS-PERIOD-GROSS",
+          "lineNumber": 303,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-PERIOD-GROSS TO WS-REGULAR-PAY",
+          "lineNumber": 304,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-OVERTIME-PAY",
+          "lineNumber": 305,
+          "operands": []
+        }
+      ],
+      "calledBy": [],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "2200-CALCULATE-TAXES",
+      "lineStart": 307,
+      "lineEnd": 312,
+      "statements": [
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2210-CALC-FEDERAL-TAX",
+          "lineNumber": 308,
+          "operands": [
+            "2210-CALC-FEDERAL-TAX"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2220-CALC-STATE-TAX",
+          "lineNumber": 309,
+          "operands": [
+            "2220-CALC-STATE-TAX"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2230-CALC-FICA",
+          "lineNumber": 310,
+          "operands": [
+            "2230-CALC-FICA"
+          ]
+        }
+      ],
+      "calledBy": [
+        "2000-PROCESS-EMPLOYEES"
+      ],
+      "calls": [
+        "2210-CALC-FEDERAL-TAX",
+        "2220-CALC-STATE-TAX",
+        "2230-CALC-FICA"
+      ],
+      "complexity": 4
+    },
+    {
+      "name": "2210-CALC-FEDERAL-TAX",
+      "lineStart": 312,
+      "lineEnd": 331,
+      "statements": [
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-FEDERAL-EXEMPT-AMT = EMP-FEDERAL-EXEMPT * WS-EXEMPTION-VALUE / WS-PERIODS-PER-YEAR",
+          "lineNumber": 313,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-TAXABLE-INCOME = WS-PERIOD-GROSS - WS-FEDERAL-EXEMPT-AMT IF WS-TAXABLE-INCOME < ZERO MOVE ZERO TO WS-TAXABLE-INCOME END-IF MOVE EMP-MARITAL-STATUS TO TAX-FILING-STATUS MOVE WS-PAY-YEAR TO TAX-YEAR MOVE 01 TO TAX-BRACKET-NUM PERFORM 2211-LOOKUP-TAX-BRACKET UNTIL TAX-BRACKET-NUM > 7 OR WS-TAXABLE-INCOME < = TAX-INCOME-TO COMPUTE WS-FEDERAL-TAX-AMT ROUNDED = TAX-BASE-AMOUNT + ( WS-TAXABLE-INCOME - TAX-INCOME-FROM ) * TAX-RATE / 100",
+          "lineNumber": 316,
+          "operands": [
+            "2211-LOOKUP-TAX-BRACKET"
+          ]
+        }
+      ],
+      "calledBy": [
+        "2200-CALCULATE-TAXES"
+      ],
+      "calls": [],
+      "complexity": 3
+    },
+    {
+      "name": "2211-LOOKUP-TAX-BRACKET",
+      "lineStart": 331,
+      "lineEnd": 343,
+      "statements": [
+        {
+          "verb": "READ",
+          "raw": "READ TAX-TABLE-FILE KEY IS TAX-BRACKET-KEY INVALID KEY",
+          "lineNumber": 332,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-FEDERAL-TAX-AMT",
+          "lineNumber": 335,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE 8 TO TAX-BRACKET-NUM NOT INVALID KEY IF WS-TAXABLE-INCOME > TAX-INCOME-TO ADD 1 TO TAX-BRACKET-NUM END-IF END-READ",
+          "lineNumber": 336,
+          "operands": []
+        }
+      ],
+      "calledBy": [],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "2220-CALC-STATE-TAX",
+      "lineStart": 343,
+      "lineEnd": 366,
+      "statements": [
+        {
+          "verb": "EVALUATE",
+          "raw": "EVALUATE EMP-TAX-STATE WHEN CA",
+          "lineNumber": 344,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-STATE-TAX-AMT ROUNDED = WS-PERIOD-GROSS * WS-CA-STATE-RATE / 100 WHEN NY",
+          "lineNumber": 346,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-STATE-TAX-AMT ROUNDED = WS-PERIOD-GROSS * WS-NY-STATE-RATE / 100 WHEN TX",
+          "lineNumber": 349,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-STATE-TAX-AMT WHEN FL",
+          "lineNumber": 352,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-STATE-TAX-AMT WHEN IL",
+          "lineNumber": 354,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-STATE-TAX-AMT ROUNDED = WS-PERIOD-GROSS * WS-IL-STATE-RATE / 100 WHEN OH",
+          "lineNumber": 356,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-STATE-TAX-AMT ROUNDED = WS-PERIOD-GROSS * WS-OH-STATE-RATE / 100 WHEN OTHER",
+          "lineNumber": 359,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-STATE-TAX-AMT ROUNDED = WS-PERIOD-GROSS * 5.0000 / 100 END-EVALUATE",
+          "lineNumber": 362,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2200-CALCULATE-TAXES"
+      ],
+      "calls": [],
+      "complexity": 7
+    },
+    {
+      "name": "2230-CALC-FICA",
+      "lineStart": 366,
+      "lineEnd": 388,
+      "statements": [
+        {
+          "verb": "ADD",
+          "raw": "ADD WS-ANNUAL-GROSS-YTD WS-PERIOD-GROSS GIVING WS-FICA-WAGES IF WS-FICA-WAGES > WS-SS-WAGE-BASE IF WS-ANNUAL-GROSS-YTD > = WS-SS-WAGE-BASE MOVE ZERO TO WS-SOCIAL-SEC-AMT ELSE COMPUTE WS-SOCIAL-SEC-AMT ROUNDED = ( WS-SS-WAGE-BASE - WS-ANNUAL-GROSS-YTD ) * WS-SS-RATE / 100 END-IF ELSE COMPUTE WS-SOCIAL-SEC-AMT ROUNDED = WS-PERIOD-GROSS * WS-SS-RATE / 100 END-IF COMPUTE WS-MEDICARE-AMT ROUNDED = WS-PERIOD-GROSS * WS-MEDICARE-RATE / 100 IF WS-FICA-WAGES > WS-ADD-MEDICARE-THR COMPUTE WS-MEDICARE-AMT = WS-MEDICARE-AMT + ( WS-PERIOD-GROSS * WS-ADD-MEDICARE-RT / 100 ) END-IF",
+          "lineNumber": 367,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2200-CALCULATE-TAXES"
+      ],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "2300-CALCULATE-BENEFITS",
+      "lineStart": 388,
+      "lineEnd": 398,
+      "statements": [
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-HEALTH-DED-AMT WS-DENTAL-DED-AMT WS-VISION-DED-AMT WS-401K-DED-AMT WS-UNION-DUES-AMT",
+          "lineNumber": 389,
+          "operands": []
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2310-CALC-HEALTH-DED",
+          "lineNumber": 392,
+          "operands": [
+            "2310-CALC-HEALTH-DED"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2320-CALC-DENTAL-DED",
+          "lineNumber": 393,
+          "operands": [
+            "2320-CALC-DENTAL-DED"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2330-CALC-VISION-DED",
+          "lineNumber": 394,
+          "operands": [
+            "2330-CALC-VISION-DED"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2340-CALC-401K-DED",
+          "lineNumber": 395,
+          "operands": [
+            "2340-CALC-401K-DED"
+          ]
+        },
+        {
+          "verb": "PERFORM",
+          "raw": "PERFORM 2350-CALC-UNION-DUES",
+          "lineNumber": 396,
+          "operands": [
+            "2350-CALC-UNION-DUES"
+          ]
+        }
+      ],
+      "calledBy": [
+        "2000-PROCESS-EMPLOYEES"
+      ],
+      "calls": [
+        "2310-CALC-HEALTH-DED",
+        "2320-CALC-DENTAL-DED",
+        "2330-CALC-VISION-DED",
+        "2340-CALC-401K-DED",
+        "2350-CALC-UNION-DUES"
+      ],
+      "complexity": 6
+    },
+    {
+      "name": "2310-CALC-HEALTH-DED",
+      "lineStart": 398,
+      "lineEnd": 420,
+      "statements": [
+        {
+          "verb": "EVALUATE",
+          "raw": "EVALUATE EMP-HEALTH-PLAN WHEN PP IF EMP-MARRIED COMPUTE WS-HEALTH-DED-AMT = WS-HEALTH-PPO-FAM / WS-PERIODS-PER-YEAR ELSE COMPUTE WS-HEALTH-DED-AMT = WS-HEALTH-PPO-EE / WS-PERIODS-PER-YEAR END-IF WHEN HM IF EMP-MARRIED OR EMP-HEAD-HOUSE COMPUTE WS-HEALTH-DED-AMT = WS-HEALTH-HMO-FAM / WS-PERIODS-PER-YEAR ELSE COMPUTE WS-HEALTH-DED-AMT = WS-HEALTH-HMO-EE / WS-PERIODS-PER-YEAR END-IF WHEN WV MOVE ZERO TO WS-HEALTH-DED-AMT END-EVALUATE",
+          "lineNumber": 399,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2300-CALCULATE-BENEFITS"
+      ],
+      "calls": [],
+      "complexity": 2
+    },
+    {
+      "name": "2320-CALC-DENTAL-DED",
+      "lineStart": 420,
+      "lineEnd": 434,
+      "statements": [
+        {
+          "verb": "EVALUATE",
+          "raw": "EVALUATE EMP-DENTAL-PLAN WHEN Y IF EMP-MARRIED OR EMP-HEAD-HOUSE COMPUTE WS-DENTAL-DED-AMT = WS-DENTAL-FAMILY / WS-PERIODS-PER-YEAR ELSE COMPUTE WS-DENTAL-DED-AMT = WS-DENTAL-SINGLE / WS-PERIODS-PER-YEAR END-IF WHEN N MOVE ZERO TO WS-DENTAL-DED-AMT END-EVALUATE",
+          "lineNumber": 421,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2300-CALCULATE-BENEFITS"
+      ],
+      "calls": [],
+      "complexity": 2
+    },
+    {
+      "name": "2330-CALC-VISION-DED",
+      "lineStart": 434,
+      "lineEnd": 448,
+      "statements": [
+        {
+          "verb": "EVALUATE",
+          "raw": "EVALUATE EMP-VISION-PLAN WHEN Y IF EMP-MARRIED OR EMP-HEAD-HOUSE COMPUTE WS-VISION-DED-AMT = WS-VISION-FAMILY / WS-PERIODS-PER-YEAR ELSE COMPUTE WS-VISION-DED-AMT = WS-VISION-SINGLE / WS-PERIODS-PER-YEAR END-IF WHEN N MOVE ZERO TO WS-VISION-DED-AMT END-EVALUATE",
+          "lineNumber": 435,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2300-CALCULATE-BENEFITS"
+      ],
+      "calls": [],
+      "complexity": 2
+    },
+    {
+      "name": "2340-CALC-401K-DED",
+      "lineStart": 448,
+      "lineEnd": 454,
+      "statements": [
+        {
+          "verb": "IF",
+          "raw": "IF EMP-401K-PERCENT > ZERO",
+          "lineNumber": 449,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-401K-DED-AMT ROUNDED = WS-PERIOD-GROSS * EMP-401K-PERCENT / 100 END-IF",
+          "lineNumber": 450,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2300-CALCULATE-BENEFITS"
+      ],
+      "calls": [],
+      "complexity": 3
+    },
+    {
+      "name": "2350-CALC-UNION-DUES",
+      "lineStart": 454,
+      "lineEnd": 466,
+      "statements": [
+        {
+          "verb": "EVALUATE",
+          "raw": "EVALUATE EMP-UNION-CODE WHEN UAW",
+          "lineNumber": 455,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-UNION-UAW-RATE TO WS-UNION-DUES-AMT WHEN IBT",
+          "lineNumber": 457,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-UNION-IBT-RATE TO WS-UNION-DUES-AMT WHEN SEI",
+          "lineNumber": 459,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-UNION-SEIU-RATE TO WS-UNION-DUES-AMT WHEN OTHER",
+          "lineNumber": 461,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE ZERO TO WS-UNION-DUES-AMT END-EVALUATE",
+          "lineNumber": 463,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2300-CALCULATE-BENEFITS"
+      ],
+      "calls": [],
+      "complexity": 2
+    },
+    {
+      "name": "2400-CALCULATE-NET-PAY",
+      "lineStart": 466,
+      "lineEnd": 482,
+      "statements": [
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-TOTAL-DED = WS-FEDERAL-TAX-AMT + WS-STATE-TAX-AMT + WS-SOCIAL-SEC-AMT + WS-MEDICARE-AMT + WS-HEALTH-DED-AMT + WS-DENTAL-DED-AMT + WS-VISION-DED-AMT + WS-401K-DED-AMT + WS-UNION-DUES-AMT",
+          "lineNumber": 467,
+          "operands": []
+        },
+        {
+          "verb": "COMPUTE",
+          "raw": "COMPUTE WS-NET-PAY-AMT = WS-PERIOD-GROSS - WS-TOTAL-DED IF WS-NET-PAY-AMT < ZERO MOVE ZERO TO WS-NET-PAY-AMT ADD 1 TO WS-RECORDS-ERR MOVE NEGATIVE-NET TO WS-ERR-MSG END-IF ADD 1 TO WS-CHECK-NUMBER",
+          "lineNumber": 473,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2000-PROCESS-EMPLOYEES"
+      ],
+      "calls": [],
+      "complexity": 3
+    },
+    {
+      "name": "2500-WRITE-PAYROLL-RECORD",
+      "lineStart": 482,
+      "lineEnd": 506,
+      "statements": [
+        {
+          "verb": "MOVE",
+          "raw": "MOVE EMP-ID TO PAY-EMP-ID",
+          "lineNumber": 483,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-PAY-PERIOD-START TO PAY-PERIOD-START",
+          "lineNumber": 484,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-PAY-PERIOD-END TO PAY-PERIOD-END",
+          "lineNumber": 485,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-PERIOD-GROSS TO PAY-GROSS",
+          "lineNumber": 486,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-REGULAR-HOURS TO PAY-REGULAR-HOURS",
+          "lineNumber": 487,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-OVERTIME-HOURS TO PAY-OVERTIME-HOURS",
+          "lineNumber": 488,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-FEDERAL-TAX-AMT TO PAY-FEDERAL-TAX",
+          "lineNumber": 489,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-STATE-TAX-AMT TO PAY-STATE-TAX",
+          "lineNumber": 490,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-SOCIAL-SEC-AMT TO PAY-SOCIAL-SEC",
+          "lineNumber": 491,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-MEDICARE-AMT TO PAY-MEDICARE",
+          "lineNumber": 492,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-HEALTH-DED-AMT TO PAY-HEALTH-DED",
+          "lineNumber": 493,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-DENTAL-DED-AMT TO PAY-DENTAL-DED",
+          "lineNumber": 494,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-VISION-DED-AMT TO PAY-VISION-DED",
+          "lineNumber": 495,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-401K-DED-AMT TO PAY-401K-DED",
+          "lineNumber": 496,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-UNION-DUES-AMT TO PAY-UNION-DUES",
+          "lineNumber": 497,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-NET-PAY-AMT TO PAY-NET",
+          "lineNumber": 498,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-CHECK-NUMBER TO PAY-CHECK-NUM",
+          "lineNumber": 499,
+          "operands": []
+        },
+        {
+          "verb": "WRITE",
+          "raw": "WRITE PAYROLL-RECORD IF WS-PAY-FILE-STATUS NOT EQUAL 00 MOVE WRITE-FAIL TO WS-ERR-MSG SET WS-HAS-ERROR TO TRUE END-IF",
+          "lineNumber": 500,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "2000-PROCESS-EMPLOYEES"
+      ],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "9000-TERMINATION",
+      "lineStart": 506,
+      "lineEnd": 513,
+      "statements": [
+        {
+          "verb": "DISPLAY",
+          "raw": "DISPLAY PAYROLL-ENGINE COMPLETE",
+          "lineNumber": 508,
+          "operands": []
+        },
+        {
+          "verb": "DISPLAY",
+          "raw": "DISPLAY RECORDS PROCESSED:  WS-RECORDS-PROC",
+          "lineNumber": 509,
+          "operands": []
+        },
+        {
+          "verb": "DISPLAY",
+          "raw": "DISPLAY RECORDS WITH ERRORS:  WS-RECORDS-ERR",
+          "lineNumber": 510,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE WS-RETURN-CODE TO RETURN-CODE",
+          "lineNumber": 511,
+          "operands": []
+        }
+      ],
+      "calledBy": [],
+      "calls": [],
+      "complexity": 1
+    },
+    {
+      "name": "9900-FATAL-ERROR",
+      "lineStart": 513,
+      "lineEnd": 519,
+      "statements": [
+        {
+          "verb": "DISPLAY",
+          "raw": "DISPLAY FATAL ERROR:  WS-ERR-MSG",
+          "lineNumber": 514,
+          "operands": []
+        },
+        {
+          "verb": "DISPLAY",
+          "raw": "DISPLAY ERROR CODE:  WS-ERR-CODE",
+          "lineNumber": 515,
+          "operands": []
+        },
+        {
+          "verb": "MOVE",
+          "raw": "MOVE 16 TO RETURN-CODE",
+          "lineNumber": 517,
+          "operands": []
+        }
+      ],
+      "calledBy": [
+        "1000-INITIALIZATION"
+      ],
+      "calls": [],
+      "complexity": 1
+    }
+  ],
+  "dependencyGraph": {
+    "nodes": [
+      "0000-MAIN-CONTROL",
+      "1000-INITIALIZATION",
+      "1100-SET-PAY-PERIOD",
+      "2000-PROCESS-EMPLOYEES",
+      "2100-CALCULATE-GROSS-PAY",
+      "2110-CALC-SALARY-GROSS",
+      "2120-CALC-HOURLY-GROSS",
+      "2130-CALC-CONTRACT-GROSS",
+      "2200-CALCULATE-TAXES",
+      "2210-CALC-FEDERAL-TAX",
+      "2211-LOOKUP-TAX-BRACKET",
+      "2220-CALC-STATE-TAX",
+      "2230-CALC-FICA",
+      "2300-CALCULATE-BENEFITS",
+      "2310-CALC-HEALTH-DED",
+      "2320-CALC-DENTAL-DED",
+      "2330-CALC-VISION-DED",
+      "2340-CALC-401K-DED",
+      "2350-CALC-UNION-DUES",
+      "2400-CALCULATE-NET-PAY",
+      "2500-WRITE-PAYROLL-RECORD",
+      "9000-TERMINATION",
+      "9900-FATAL-ERROR",
+      "EMPLOYEE-FILE",
+      "PAYROLL-OUTPUT",
+      "TAX-TABLE-FILE"
+    ],
+    "edges": [
+      {
+        "from": "0000-MAIN-CONTROL",
+        "to": "1000-INITIALIZATION",
+        "type": "PERFORM",
+        "lineNumber": 215
+      },
+      {
+        "from": "0000-MAIN-CONTROL",
+        "to": "2000-PROCESS-EMPLOYEES",
+        "type": "PERFORM",
+        "lineNumber": 215
+      },
+      {
+        "from": "1000-INITIALIZATION",
+        "to": "9900-FATAL-ERROR",
+        "type": "PERFORM",
+        "lineNumber": 222
+      },
+      {
+        "from": "1000-INITIALIZATION",
+        "to": "1100-SET-PAY-PERIOD",
+        "type": "PERFORM",
+        "lineNumber": 222
+      },
+      {
+        "from": "2000-PROCESS-EMPLOYEES",
+        "to": "2100-CALCULATE-GROSS-PAY",
+        "type": "PERFORM",
+        "lineNumber": 250
+      },
+      {
+        "from": "2000-PROCESS-EMPLOYEES",
+        "to": "2200-CALCULATE-TAXES",
+        "type": "PERFORM",
+        "lineNumber": 250
+      },
+      {
+        "from": "2000-PROCESS-EMPLOYEES",
+        "to": "2300-CALCULATE-BENEFITS",
+        "type": "PERFORM",
+        "lineNumber": 250
+      },
+      {
+        "from": "2000-PROCESS-EMPLOYEES",
+        "to": "2400-CALCULATE-NET-PAY",
+        "type": "PERFORM",
+        "lineNumber": 250
+      },
+      {
+        "from": "2000-PROCESS-EMPLOYEES",
+        "to": "2500-WRITE-PAYROLL-RECORD",
+        "type": "PERFORM",
+        "lineNumber": 250
+      },
+      {
+        "from": "2200-CALCULATE-TAXES",
+        "to": "2210-CALC-FEDERAL-TAX",
+        "type": "PERFORM",
+        "lineNumber": 307
+      },
+      {
+        "from": "2200-CALCULATE-TAXES",
+        "to": "2220-CALC-STATE-TAX",
+        "type": "PERFORM",
+        "lineNumber": 307
+      },
+      {
+        "from": "2200-CALCULATE-TAXES",
+        "to": "2230-CALC-FICA",
+        "type": "PERFORM",
+        "lineNumber": 307
+      },
+      {
+        "from": "2300-CALCULATE-BENEFITS",
+        "to": "2310-CALC-HEALTH-DED",
+        "type": "PERFORM",
+        "lineNumber": 388
+      },
+      {
+        "from": "2300-CALCULATE-BENEFITS",
+        "to": "2320-CALC-DENTAL-DED",
+        "type": "PERFORM",
+        "lineNumber": 388
+      },
+      {
+        "from": "2300-CALCULATE-BENEFITS",
+        "to": "2330-CALC-VISION-DED",
+        "type": "PERFORM",
+        "lineNumber": 388
+      },
+      {
+        "from": "2300-CALCULATE-BENEFITS",
+        "to": "2340-CALC-401K-DED",
+        "type": "PERFORM",
+        "lineNumber": 388
+      },
+      {
+        "from": "2300-CALCULATE-BENEFITS",
+        "to": "2350-CALC-UNION-DUES",
+        "type": "PERFORM",
+        "lineNumber": 388
+      },
+      {
+        "from": "1000-INITIALIZATION",
+        "to": "EMPLOYEE-FILE",
+        "type": "FILE_IO",
+        "lineNumber": 235
+      },
+      {
+        "from": "2000-PROCESS-EMPLOYEES",
+        "to": "EMPLOYEE-FILE",
+        "type": "FILE_IO",
+        "lineNumber": 259
+      },
+      {
+        "from": "2211-LOOKUP-TAX-BRACKET",
+        "to": "TAX-TABLE-FILE",
+        "type": "FILE_IO",
+        "lineNumber": 332
+      },
+      {
+        "from": "2500-WRITE-PAYROLL-RECORD",
+        "to": "PAYROLL-OUTPUT",
+        "type": "FILE_IO",
+        "lineNumber": 500
+      }
+    ],
+    "roots": [
+      "0000-MAIN-CONTROL",
+      "2110-CALC-SALARY-GROSS",
+      "2120-CALC-HOURLY-GROSS",
+      "2130-CALC-CONTRACT-GROSS",
+      "2211-LOOKUP-TAX-BRACKET",
+      "9000-TERMINATION"
+    ],
+    "entryPoint": "0000-MAIN-CONTROL",
+    "callChains": [
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2200-CALCULATE-TAXES",
+          "2210-CALC-FEDERAL-TAX"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2200-CALCULATE-TAXES",
+          "2220-CALC-STATE-TAX"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2200-CALCULATE-TAXES",
+          "2230-CALC-FICA"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2300-CALCULATE-BENEFITS",
+          "2310-CALC-HEALTH-DED"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2300-CALCULATE-BENEFITS",
+          "2320-CALC-DENTAL-DED"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2300-CALCULATE-BENEFITS",
+          "2330-CALC-VISION-DED"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2300-CALCULATE-BENEFITS",
+          "2340-CALC-401K-DED"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2300-CALCULATE-BENEFITS",
+          "2350-CALC-UNION-DUES"
+        ],
+        "depth": 4
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "1000-INITIALIZATION",
+          "9900-FATAL-ERROR"
+        ],
+        "depth": 3
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "1000-INITIALIZATION",
+          "1100-SET-PAY-PERIOD"
+        ],
+        "depth": 3
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2100-CALCULATE-GROSS-PAY"
+        ],
+        "depth": 3
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2400-CALCULATE-NET-PAY"
+        ],
+        "depth": 3
+      },
+      {
+        "path": [
+          "0000-MAIN-CONTROL",
+          "2000-PROCESS-EMPLOYEES",
+          "2500-WRITE-PAYROLL-RECORD"
+        ],
+        "depth": 3
+      }
+    ]
+  },
+  "ast": "[AST omitted — 4 division nodes]",
+  "metrics": {
+    "cyclomaticComplexity": 61,
+    "linesOfCode": 509,
+    "paragraphCount": 23,
+    "dataItemCount": 80,
+    "fileCount": 3,
+    "computeStatements": 13,
+    "conditionalBranches": 8,
+    "performDepth": 3,
+    "avgParagraphLength": 13.2
+  },
+  "businessRules": [
+    {
+      "ruleId": "aeccac4e-4c80-430a-a936-e86aec879615",
+      "paragraph": "1000-INITIALIZATION",
+      "category": "PAYROLL",
+      "description": "Overtime calculation — 1.5× rate over threshold hours",
+      "involvedDataItems": [
+        "WS-CURRENT-DATE",
+        "WS-EMP-FILE-STATUS",
+        "EMP-OPEN-FAIL",
+        "WS-ERR-MSG",
+        "WS-ERR-CODE",
+        "WS-RECORDS-PROC",
+        "WS-RECORDS-ERR",
+        "PAY-PERIOD"
+      ],
+      "lineStart": 222,
+      "lineEnd": 239,
+      "complexity": 4
+    },
+    {
+      "ruleId": "7c014b2e-d81a-42cb-9734-2b42a7c52a8a",
+      "paragraph": "2000-PROCESS-EMPLOYEES",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [
+        "EMP-ACTIVE",
+        "EMP-TERMINATED",
+        "WS-RECORDS-PROC"
+      ],
+      "lineStart": 250,
+      "lineEnd": 263,
+      "complexity": 7
+    },
+    {
+      "ruleId": "33a8b110-6f2a-4f6f-b054-4353e431e62a",
+      "paragraph": "2100-CALCULATE-GROSS-PAY",
+      "category": "PAYROLL",
+      "description": "Gross pay computation — salaried / hourly / contract variants",
+      "involvedDataItems": [
+        "WS-PERIOD-GROSS",
+        "WS-REGULAR-PAY",
+        "WS-OVERTIME-PAY",
+        "WS-REGULAR-HOURS",
+        "WS-OVERTIME-HOURS",
+        "EMP-SALARIED",
+        "EMP-HOURLY",
+        "EMP-CONTRACT"
+      ],
+      "lineStart": 263,
+      "lineEnd": 276,
+      "complexity": 1
+    },
+    {
+      "ruleId": "4dbd1919-67cd-404e-8257-04e079ce2d7c",
+      "paragraph": "2110-CALC-SALARY-GROSS",
+      "category": "PAYROLL",
+      "description": "Gross pay computation — salaried / hourly / contract variants",
+      "involvedDataItems": [
+        "WS-PERIOD-GROSS",
+        "EMP-BASE-SALARY",
+        "WS-PERIODS-PER-YEAR",
+        "WS-STANDARD-HOURS",
+        "WS-REGULAR-HOURS",
+        "WS-REGULAR-PAY",
+        "WS-OVERTIME-PAY"
+      ],
+      "lineStart": 276,
+      "lineEnd": 283,
+      "complexity": 2
+    },
+    {
+      "ruleId": "d4a7aa16-86e7-4334-8b09-3bbf68203713",
+      "paragraph": "2120-CALC-HOURLY-GROSS",
+      "category": "PAYROLL",
+      "description": "Gross pay computation — salaried / hourly / contract variants",
+      "involvedDataItems": [
+        "WS-TOTAL-HOURS",
+        "WS-OT-THRESHOLD",
+        "WS-OVERTIME-HOURS",
+        "WS-REGULAR-HOURS",
+        "WS-REGULAR-PAY",
+        "EMP-HOURLY-RATE",
+        "WS-OVERTIME-PAY",
+        "EMP-OVERTIME-RATE",
+        "WS-PERIOD-GROSS"
+      ],
+      "lineStart": 283,
+      "lineEnd": 302,
+      "complexity": 1
+    },
+    {
+      "ruleId": "dfd2c5b8-4626-42bc-8c0f-e3510a0f4f4d",
+      "paragraph": "2130-CALC-CONTRACT-GROSS",
+      "category": "PAYROLL",
+      "description": "Gross pay computation — salaried / hourly / contract variants",
+      "involvedDataItems": [
+        "EMP-BASE-SALARY",
+        "WS-PERIOD-GROSS",
+        "WS-REGULAR-PAY",
+        "WS-OVERTIME-PAY"
+      ],
+      "lineStart": 302,
+      "lineEnd": 307,
+      "complexity": 1
+    },
+    {
+      "ruleId": "d57466aa-816c-4d5a-9988-2a0ef8169454",
+      "paragraph": "2200-CALCULATE-TAXES",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [],
+      "lineStart": 307,
+      "lineEnd": 312,
+      "complexity": 4
+    },
+    {
+      "ruleId": "7b011746-716b-43ff-b381-15a076bfbd3c",
+      "paragraph": "2210-CALC-FEDERAL-TAX",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [
+        "WS-FEDERAL-EXEMPT-AMT",
+        "EMP-FEDERAL-EXEMPT",
+        "WS-EXEMPTION-VALUE",
+        "WS-PERIODS-PER-YEAR",
+        "WS-TAXABLE-INCOME",
+        "WS-PERIOD-GROSS",
+        "EMP-MARITAL-STATUS",
+        "TAX-FILING-STATUS",
+        "WS-PAY-YEAR",
+        "TAX-YEAR",
+        "TAX-BRACKET-NUM",
+        "TAX-BRACKET",
+        "TAX-INCOME-TO",
+        "WS-FEDERAL-TAX-AMT",
+        "TAX-BASE-AMOUNT",
+        "TAX-INCOME-FROM",
+        "TAX-RATE"
+      ],
+      "lineStart": 312,
+      "lineEnd": 331,
+      "complexity": 3
+    },
+    {
+      "ruleId": "b735e6aa-a4a8-4444-8758-a41aadf4ba9f",
+      "paragraph": "2211-LOOKUP-TAX-BRACKET",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [
+        "TAX-TABLE-FILE",
+        "TAX-BRACKET-KEY",
+        "WS-FEDERAL-TAX-AMT",
+        "TAX-BRACKET-NUM",
+        "WS-TAXABLE-INCOME",
+        "TAX-INCOME-TO"
+      ],
+      "lineStart": 331,
+      "lineEnd": 343,
+      "complexity": 1
+    },
+    {
+      "ruleId": "269ceedc-db94-4d80-bb90-096960e2d25c",
+      "paragraph": "2220-CALC-STATE-TAX",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [
+        "EMP-TAX-STATE",
+        "WS-STATE-TAX-AMT",
+        "WS-PERIOD-GROSS",
+        "WS-CA-STATE-RATE",
+        "WS-NY-STATE-RATE",
+        "WS-IL-STATE-RATE",
+        "WS-OH-STATE-RATE"
+      ],
+      "lineStart": 343,
+      "lineEnd": 366,
+      "complexity": 7
+    },
+    {
+      "ruleId": "2b435abf-0858-48d6-94f3-20584b857b54",
+      "paragraph": "2230-CALC-FICA",
+      "category": "FICA",
+      "description": "FICA/OASDI payroll tax — SS wage base cap enforcement",
+      "involvedDataItems": [
+        "WS-ANNUAL-GROSS-YTD",
+        "WS-PERIOD-GROSS",
+        "WS-FICA-WAGES",
+        "WS-SS-WAGE-BASE",
+        "WS-SOCIAL-SEC-AMT",
+        "WS-SS-RATE",
+        "WS-MEDICARE-AMT",
+        "WS-MEDICARE-RATE",
+        "WS-ADD-MEDICARE-THR",
+        "WS-ADD-MEDICARE-RT"
+      ],
+      "lineStart": 366,
+      "lineEnd": 388,
+      "complexity": 1
+    },
+    {
+      "ruleId": "e97a53fd-7023-4abd-8c5a-35342fee224e",
+      "paragraph": "2300-CALCULATE-BENEFITS",
+      "category": "BENEFITS",
+      "description": "Benefits deduction calculation — plan-based rate lookup",
+      "involvedDataItems": [
+        "WS-HEALTH-DED-AMT",
+        "WS-DENTAL-DED-AMT",
+        "WS-VISION-DED-AMT",
+        "WS-401K-DED-AMT",
+        "WS-UNION-DUES-AMT"
+      ],
+      "lineStart": 388,
+      "lineEnd": 398,
+      "complexity": 6
+    },
+    {
+      "ruleId": "6c6f017d-8691-4e25-8c03-5402bcf411e1",
+      "paragraph": "2310-CALC-HEALTH-DED",
+      "category": "BENEFITS",
+      "description": "Benefits deduction calculation — plan-based rate lookup",
+      "involvedDataItems": [
+        "EMP-HEALTH-PLAN",
+        "EMP-MARRIED",
+        "WS-HEALTH-DED-AMT",
+        "WS-HEALTH-PPO-FAM",
+        "WS-PERIODS-PER-YEAR",
+        "WS-HEALTH-PPO-EE",
+        "EMP-HEAD-HOUSE",
+        "WS-HEALTH-HMO-FAM",
+        "WS-HEALTH-HMO-EE"
+      ],
+      "lineStart": 398,
+      "lineEnd": 420,
+      "complexity": 2
+    },
+    {
+      "ruleId": "d014bcf7-64ab-4777-a87d-b1e4079d6b9e",
+      "paragraph": "2320-CALC-DENTAL-DED",
+      "category": "BENEFITS",
+      "description": "Benefits deduction calculation — plan-based rate lookup",
+      "involvedDataItems": [
+        "EMP-DENTAL-PLAN",
+        "EMP-MARRIED",
+        "EMP-HEAD-HOUSE",
+        "WS-DENTAL-DED-AMT",
+        "WS-DENTAL-FAMILY",
+        "WS-PERIODS-PER-YEAR",
+        "WS-DENTAL-SINGLE"
+      ],
+      "lineStart": 420,
+      "lineEnd": 434,
+      "complexity": 2
+    },
+    {
+      "ruleId": "bef0763e-324f-43c9-a7dd-899e726b618a",
+      "paragraph": "2330-CALC-VISION-DED",
+      "category": "BENEFITS",
+      "description": "Benefits deduction calculation — plan-based rate lookup",
+      "involvedDataItems": [
+        "EMP-VISION-PLAN",
+        "EMP-MARRIED",
+        "EMP-HEAD-HOUSE",
+        "WS-VISION-DED-AMT",
+        "WS-VISION-FAMILY",
+        "WS-PERIODS-PER-YEAR",
+        "WS-VISION-SINGLE"
+      ],
+      "lineStart": 434,
+      "lineEnd": 448,
+      "complexity": 2
+    },
+    {
+      "ruleId": "def1e4ce-3bd3-4727-aebb-9eefba6e6ffa",
+      "paragraph": "2340-CALC-401K-DED",
+      "category": "BENEFITS",
+      "description": "Benefits deduction calculation — plan-based rate lookup",
+      "involvedDataItems": [
+        "EMP-401K-PERCENT",
+        "WS-401K-DED-AMT",
+        "WS-PERIOD-GROSS"
+      ],
+      "lineStart": 448,
+      "lineEnd": 454,
+      "complexity": 3
+    },
+    {
+      "ruleId": "8d300645-2efb-49c5-a23b-5a1456506654",
+      "paragraph": "2350-CALC-UNION-DUES",
+      "category": "BENEFITS",
+      "description": "Benefits deduction calculation — plan-based rate lookup",
+      "involvedDataItems": [
+        "EMP-UNION-CODE",
+        "WS-UNION-UAW-RATE",
+        "WS-UNION-DUES-AMT",
+        "WS-UNION-IBT-RATE",
+        "WS-UNION-SEIU-RATE"
+      ],
+      "lineStart": 454,
+      "lineEnd": 466,
+      "complexity": 2
+    },
+    {
+      "ruleId": "4a5e5bb6-3471-4adb-906c-2b927f15b97a",
+      "paragraph": "2400-CALCULATE-NET-PAY",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [
+        "WS-TOTAL-DED",
+        "WS-FEDERAL-TAX-AMT",
+        "WS-STATE-TAX-AMT",
+        "WS-SOCIAL-SEC-AMT",
+        "WS-MEDICARE-AMT",
+        "WS-HEALTH-DED-AMT",
+        "WS-DENTAL-DED-AMT",
+        "WS-VISION-DED-AMT",
+        "WS-401K-DED-AMT",
+        "WS-UNION-DUES-AMT",
+        "WS-NET-PAY-AMT",
+        "WS-PERIOD-GROSS",
+        "WS-RECORDS-ERR",
+        "WS-ERR-MSG",
+        "WS-CHECK-NUMBER"
+      ],
+      "lineStart": 466,
+      "lineEnd": 482,
+      "complexity": 3
+    },
+    {
+      "ruleId": "4b0d2e1f-9e43-4d92-b606-6a310660d0d3",
+      "paragraph": "2500-WRITE-PAYROLL-RECORD",
+      "category": "TAX",
+      "description": "Tax computation logic — maps to TaxCalculationService",
+      "involvedDataItems": [
+        "EMP-ID",
+        "PAY-EMP-ID",
+        "WS-PAY-PERIOD-START",
+        "PAY-PERIOD-START",
+        "WS-PAY-PERIOD-END",
+        "PAY-PERIOD-END",
+        "WS-PERIOD-GROSS",
+        "PAY-GROSS",
+        "WS-REGULAR-HOURS",
+        "PAY-REGULAR-HOURS",
+        "WS-OVERTIME-HOURS",
+        "PAY-OVERTIME-HOURS",
+        "WS-FEDERAL-TAX-AMT",
+        "PAY-FEDERAL-TAX",
+        "WS-STATE-TAX-AMT",
+        "PAY-STATE-TAX",
+        "WS-SOCIAL-SEC-AMT",
+        "PAY-SOCIAL-SEC",
+        "WS-MEDICARE-AMT",
+        "PAY-MEDICARE",
+        "WS-HEALTH-DED-AMT",
+        "PAY-HEALTH-DED",
+        "WS-DENTAL-DED-AMT",
+        "PAY-DENTAL-DED",
+        "WS-VISION-DED-AMT",
+        "PAY-VISION-DED",
+        "WS-401K-DED-AMT",
+        "PAY-401K-DED",
+        "WS-UNION-DUES-AMT",
+        "PAY-UNION-DUES",
+        "WS-NET-PAY-AMT",
+        "PAY-NET",
+        "WS-CHECK-NUMBER",
+        "PAY-CHECK-NUM",
+        "WS-PAY-FILE-STATUS",
+        "WS-ERR-MSG",
+        "WS-HAS-ERROR"
+      ],
+      "lineStart": 482,
+      "lineEnd": 506,
+      "complexity": 1
+    },
+    {
+      "ruleId": "85148e54-3bf8-4d90-a933-031c4e78d3bf",
+      "paragraph": "9000-TERMINATION",
+      "category": "VALIDATION",
+      "description": "Input validation or error handling guard",
+      "involvedDataItems": [
+        "WS-RECORDS-PROC",
+        "WS-RECORDS-ERR",
+        "WS-RETURN-CODE"
+      ],
+      "lineStart": 506,
+      "lineEnd": 513,
+      "complexity": 1
+    },
+    {
+      "ruleId": "9078831b-10c4-4b98-b1dd-aecf6061ae5b",
+      "paragraph": "9900-FATAL-ERROR",
+      "category": "VALIDATION",
+      "description": "Input validation or error handling guard",
+      "involvedDataItems": [
+        "WS-ERR-MSG",
+        "WS-ERR-CODE"
+      ],
+      "lineStart": 513,
+      "lineEnd": 519,
+      "complexity": 1
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W003",
+      "message": "Dead paragraph detected: 2110-CALC-SALARY-GROSS is never called.",
+      "lineNumber": 276
+    },
+    {
+      "code": "W003",
+      "message": "Dead paragraph detected: 2120-CALC-HOURLY-GROSS is never called.",
+      "lineNumber": 283
+    },
+    {
+      "code": "W003",
+      "message": "Dead paragraph detected: 2130-CALC-CONTRACT-GROSS is never called.",
+      "lineNumber": 302
+    },
+    {
+      "code": "W003",
+      "message": "Dead paragraph detected: 2211-LOOKUP-TAX-BRACKET is never called.",
+      "lineNumber": 331
+    },
+    {
+      "code": "W003",
+      "message": "Dead paragraph detected: 9000-TERMINATION is never called.",
+      "lineNumber": 506
+    }
+  ]
+}

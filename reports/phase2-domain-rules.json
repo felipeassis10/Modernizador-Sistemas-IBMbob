@@ -1,0 +1,772 @@
+[
+  {
+    "ruleId": "db99100c-ae8a-43ce-9a97-09da0244879d",
+    "cobolParagraph": "2110-CALC-SALARY-GROSS",
+    "boundedContext": "GrossPayCalculation",
+    "aggregateName": "GrossPayCalculator",
+    "serviceMethod": "calculateSalaryGross",
+    "description": "Calculate bi-weekly gross pay for salaried employees",
+    "businessLogic": "grossPay = baseSalary / 26\nregularHours = 80 (standard)\novertimePay = 0 (salaried employees are exempt from OT)",
+    "inputs": [
+      {
+        "name": "baseSalary",
+        "type": "number",
+        "description": "Annual base salary",
+        "cobolField": "EMP-BASE-SALARY",
+        "constraints": [
+          "> 0"
+        ]
+      },
+      {
+        "name": "periodsPerYear",
+        "type": "number",
+        "description": "Pay periods per year",
+        "cobolField": "WS-PERIODS-PER-YEAR",
+        "constraints": [
+          "= 26"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "grossPay",
+        "type": "number",
+        "description": "Bi-weekly gross pay",
+        "constraints": [
+          "> 0",
+          "rounded to 2 decimal places"
+        ]
+      },
+      {
+        "name": "regularHours",
+        "type": "number",
+        "description": "Standard hours per period",
+        "constraints": [
+          "= 80"
+        ]
+      },
+      {
+        "name": "overtimeHours",
+        "type": "number",
+        "description": "Overtime hours",
+        "constraints": [
+          "= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "Salaried employees receive full period pay regardless of hours worked",
+      "No overtime applies to salaried employees",
+      "Biweekly amount = annual ÷ 26 (rounded)"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "Mid-period hire",
+        "condition": "hire date within pay period",
+        "expectedBehavior": "Prorate by remaining days (not implemented in COBOL — emit warning)"
+      },
+      {
+        "scenario": "Zero base salary",
+        "condition": "baseSalary = 0",
+        "expectedBehavior": "grossPay = 0; emit validation warning"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 276,
+      "lineEnd": 283,
+      "involvedDataItems": [
+        "WS-PERIOD-GROSS",
+        "EMP-BASE-SALARY",
+        "WS-PERIODS-PER-YEAR",
+        "WS-STANDARD-HOURS",
+        "WS-REGULAR-HOURS",
+        "WS-REGULAR-PAY",
+        "WS-OVERTIME-PAY"
+      ],
+      "complexity": 2
+    }
+  },
+  {
+    "ruleId": "c3bad371-e2fd-47c7-a96e-cb20b00f3a6c",
+    "cobolParagraph": "2120-CALC-HOURLY-GROSS",
+    "boundedContext": "GrossPayCalculation",
+    "aggregateName": "GrossPayCalculator",
+    "serviceMethod": "calculateHourlyGross",
+    "description": "Calculate gross pay for hourly employees with overtime",
+    "businessLogic": "if totalHours > 80:\n  overtimeHours = totalHours - 80\n  regularHours  = 80\nelse:\n  regularHours = totalHours; overtimeHours = 0\nregularPay  = regularHours  × hourlyRate\novertimePay = overtimeHours × overtimeRate × 1.5\ngrossPay    = regularPay + overtimePay",
+    "inputs": [
+      {
+        "name": "totalHours",
+        "type": "number",
+        "description": "Total hours worked in pay period",
+        "cobolField": "WS-TOTAL-HOURS",
+        "constraints": [
+          ">= 0",
+          "<= 336 (14 days × 24h)"
+        ]
+      },
+      {
+        "name": "hourlyRate",
+        "type": "number",
+        "description": "Regular hourly rate",
+        "cobolField": "EMP-HOURLY-RATE",
+        "constraints": [
+          "> 0"
+        ]
+      },
+      {
+        "name": "overtimeRate",
+        "type": "number",
+        "description": "Overtime base rate (× 1.5)",
+        "cobolField": "EMP-OVERTIME-RATE",
+        "constraints": [
+          "> 0"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "regularHours",
+        "type": "number",
+        "description": "Hours at regular rate",
+        "constraints": [
+          "<= 80"
+        ]
+      },
+      {
+        "name": "overtimeHours",
+        "type": "number",
+        "description": "Hours at OT rate",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "regularPay",
+        "type": "number",
+        "description": "Regular earnings"
+      },
+      {
+        "name": "overtimePay",
+        "type": "number",
+        "description": "Overtime earnings"
+      },
+      {
+        "name": "grossPay",
+        "type": "number",
+        "description": "Total gross pay"
+      }
+    ],
+    "invariants": [
+      "Overtime threshold is 80 hours per period",
+      "Overtime rate multiplier is 1.5×",
+      "grossPay = regularPay + overtimePay (always)"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "Exactly at threshold",
+        "condition": "totalHours = 80",
+        "expectedBehavior": "overtimeHours = 0; no OT premium"
+      },
+      {
+        "scenario": "Zero hours",
+        "condition": "totalHours = 0",
+        "expectedBehavior": "grossPay = 0; valid for unpaid leave"
+      },
+      {
+        "scenario": "Very high hours",
+        "condition": "totalHours > 168",
+        "expectedBehavior": "Reject — exceeds 7-day maximum"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 283,
+      "lineEnd": 302,
+      "involvedDataItems": [
+        "WS-TOTAL-HOURS",
+        "WS-OT-THRESHOLD",
+        "WS-OVERTIME-HOURS",
+        "WS-REGULAR-HOURS",
+        "WS-REGULAR-PAY",
+        "EMP-HOURLY-RATE",
+        "WS-OVERTIME-PAY",
+        "EMP-OVERTIME-RATE",
+        "WS-PERIOD-GROSS"
+      ],
+      "complexity": 1
+    }
+  },
+  {
+    "ruleId": "a6716e77-bbe8-4223-849d-f976c5eacdbe",
+    "cobolParagraph": "2210-CALC-FEDERAL-TAX",
+    "boundedContext": "TaxCalculation",
+    "aggregateName": "FederalTaxCalculator",
+    "serviceMethod": "calculateFederalTax",
+    "description": "Progressive federal income tax via bracket table lookup with exemption offset",
+    "businessLogic": "exemptionAmt   = federalExemptions × 4850 ÷ 26\ntaxableIncome  = max(0, periodGross - exemptionAmt)\nbracket        = lookup(year, filingStatus, taxableIncome) → [incomeFrom, rate, baseAmount]\nfederalTax     = baseAmount + (taxableIncome - incomeFrom) × rate ÷ 100",
+    "inputs": [
+      {
+        "name": "periodGross",
+        "type": "number",
+        "description": "Gross pay this period",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "federalExemptions",
+        "type": "number",
+        "description": "Number of W-4 allowances",
+        "cobolField": "EMP-FEDERAL-EXEMPT",
+        "constraints": [
+          ">= 0",
+          "<= 99"
+        ]
+      },
+      {
+        "name": "filingStatus",
+        "type": "enum",
+        "description": "Tax filing status",
+        "cobolField": "EMP-MARITAL-STATUS",
+        "enumValues": [
+          "S",
+          "M",
+          "H"
+        ]
+      },
+      {
+        "name": "taxYear",
+        "type": "number",
+        "description": "Calendar year for bracket lookup",
+        "constraints": [
+          "YYYY format"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "taxableIncome",
+        "type": "number",
+        "description": "Income after exemptions",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "federalTax",
+        "type": "number",
+        "description": "Federal withholding amount",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "Taxable income is floored at zero (cannot be negative)",
+      "Bracket lookup uses per-period income, not annualized",
+      "VSAM TAX-TABLE-FILE is the source of truth for rates"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "High exemptions",
+        "condition": "exemptionAmt > periodGross",
+        "expectedBehavior": "taxableIncome = 0; federalTax = 0"
+      },
+      {
+        "scenario": "Missing bracket",
+        "condition": "no row found in TAX-TABLE-FILE",
+        "expectedBehavior": "federalTax = 0 and emit W004 warning"
+      },
+      {
+        "scenario": "Top bracket",
+        "condition": "taxableIncome > all bracket ranges",
+        "expectedBehavior": "Use bracket 7 (highest)"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 312,
+      "lineEnd": 331,
+      "involvedDataItems": [
+        "WS-FEDERAL-EXEMPT-AMT",
+        "EMP-FEDERAL-EXEMPT",
+        "WS-EXEMPTION-VALUE",
+        "WS-PERIODS-PER-YEAR",
+        "WS-TAXABLE-INCOME",
+        "WS-PERIOD-GROSS",
+        "EMP-MARITAL-STATUS",
+        "TAX-FILING-STATUS",
+        "WS-PAY-YEAR",
+        "TAX-YEAR",
+        "TAX-BRACKET-NUM",
+        "TAX-BRACKET",
+        "TAX-INCOME-TO",
+        "WS-FEDERAL-TAX-AMT",
+        "TAX-BASE-AMOUNT",
+        "TAX-INCOME-FROM",
+        "TAX-RATE"
+      ],
+      "complexity": 3
+    }
+  },
+  {
+    "ruleId": "127f1ffb-6117-470f-a4d8-28db8c329c96",
+    "cobolParagraph": "2220-CALC-STATE-TAX",
+    "boundedContext": "TaxCalculation",
+    "aggregateName": "StateTaxCalculator",
+    "serviceMethod": "calculateStateTax",
+    "description": "Flat-rate state income tax based on employee tax domicile state",
+    "businessLogic": "CA: stateTax = periodGross × 9.3%\nNY: stateTax = periodGross × 6.85%\nTX: stateTax = periodGross × 0%\nFL: stateTax = periodGross × 0%\nIL: stateTax = periodGross × 4.95%\nOH: stateTax = periodGross × 3.99%\nOTHER: stateTax = periodGross × 5.0%  (fallback)",
+    "inputs": [
+      {
+        "name": "periodGross",
+        "type": "number",
+        "description": "Gross pay this period",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "taxState",
+        "type": "enum",
+        "description": "Employee state of tax domicile",
+        "cobolField": "EMP-TAX-STATE",
+        "enumValues": [
+          "CA",
+          "NY",
+          "TX",
+          "FL",
+          "IL",
+          "OH"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "stateTax",
+        "type": "number",
+        "description": "State income tax withheld",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "TX and FL have zero state income tax",
+      "Unknown states fall back to 5.0% flat rate",
+      "State rates are hardcoded — must move to configuration in Phase 3"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "No-tax state",
+        "condition": "taxState in [TX, FL]",
+        "expectedBehavior": "stateTax = 0.00 exactly"
+      },
+      {
+        "scenario": "Unknown state",
+        "condition": "taxState not in registry",
+        "expectedBehavior": "Apply 5.0% fallback and emit W005 warning"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 343,
+      "lineEnd": 366,
+      "involvedDataItems": [
+        "EMP-TAX-STATE",
+        "WS-STATE-TAX-AMT",
+        "WS-PERIOD-GROSS",
+        "WS-CA-STATE-RATE",
+        "WS-NY-STATE-RATE",
+        "WS-IL-STATE-RATE",
+        "WS-OH-STATE-RATE"
+      ],
+      "complexity": 7
+    }
+  },
+  {
+    "ruleId": "9f03e914-1294-4c62-a7cb-6b56fff8f947",
+    "cobolParagraph": "2230-CALC-FICA",
+    "boundedContext": "TaxCalculation",
+    "aggregateName": "FicaCalculator",
+    "serviceMethod": "calculateFica",
+    "description": "FICA: Social Security (capped at wage base) + Medicare (with additional surcharge)",
+    "businessLogic": "ficaWages = ytdGross + periodGross\nif ficaWages > SS_WAGE_BASE (160200):\n  if ytdGross >= SS_WAGE_BASE: socialSecurity = 0\n  else: socialSecurity = (SS_WAGE_BASE - ytdGross) × 6.2%\nelse:\n  socialSecurity = periodGross × 6.2%\nmedicare = periodGross × 1.45%\nif ficaWages > 200000:\n  medicare += periodGross × 0.9%",
+    "inputs": [
+      {
+        "name": "periodGross",
+        "type": "number",
+        "description": "Gross pay this period",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "ytdGross",
+        "type": "number",
+        "description": "Year-to-date gross (before this period)",
+        "cobolField": "WS-ANNUAL-GROSS-YTD",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "socialSecurity",
+        "type": "number",
+        "description": "OASDI withholding",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "medicare",
+        "type": "number",
+        "description": "Medicare withholding (incl. additional)",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "Social Security wage base cap: $160.200",
+      "SS rate: 6.2% (employee share)",
+      "Additional Medicare: 0.9% over $200.000 YTD",
+      "SS can be partially withheld in the wage-base crossing period"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "SS cap crossing period",
+        "condition": "ytdGross < SS_WAGE_BASE AND ytdGross + periodGross > SS_WAGE_BASE",
+        "expectedBehavior": "Prorate SS to remaining uncapped wages only"
+      },
+      {
+        "scenario": "SS already capped",
+        "condition": "ytdGross >= SS_WAGE_BASE",
+        "expectedBehavior": "socialSecurity = 0"
+      },
+      {
+        "scenario": "Additional Medicare trigger",
+        "condition": "ficaWages > $200.000",
+        "expectedBehavior": "+0.9% on full period gross"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 366,
+      "lineEnd": 388,
+      "involvedDataItems": [
+        "WS-ANNUAL-GROSS-YTD",
+        "WS-PERIOD-GROSS",
+        "WS-FICA-WAGES",
+        "WS-SS-WAGE-BASE",
+        "WS-SOCIAL-SEC-AMT",
+        "WS-SS-RATE",
+        "WS-MEDICARE-AMT",
+        "WS-MEDICARE-RATE",
+        "WS-ADD-MEDICARE-THR",
+        "WS-ADD-MEDICARE-RT"
+      ],
+      "complexity": 1
+    }
+  },
+  {
+    "ruleId": "a5d66ed6-8b68-437a-8a7e-a50dfa2e669e",
+    "cobolParagraph": "2310-CALC-HEALTH-DED",
+    "boundedContext": "BenefitsDeduction",
+    "aggregateName": "BenefitsCalculator",
+    "serviceMethod": "calculateHealthDeduction",
+    "description": "Bi-weekly health insurance premium deduction based on plan type and coverage level",
+    "businessLogic": "PPO + MARRIED/HOH:  healthDed = 520 ÷ 26\nPPO + SINGLE:       healthDed = 185.5 ÷ 26\nHMO + MARRIED/HOH:  healthDed = 280 ÷ 26\nHMO + SINGLE:       healthDed = 95 ÷ 26\nWAIVED:             healthDed = 0",
+    "inputs": [
+      {
+        "name": "healthPlan",
+        "type": "enum",
+        "description": "Health plan code",
+        "cobolField": "EMP-HEALTH-PLAN",
+        "enumValues": [
+          "PPO",
+          "HMO",
+          "WAIVED"
+        ]
+      },
+      {
+        "name": "maritalStatus",
+        "type": "enum",
+        "description": "Marital/coverage tier",
+        "cobolField": "EMP-MARITAL-STATUS",
+        "enumValues": [
+          "SINGLE",
+          "MARRIED",
+          "HEAD_OF_HOUSEHOLD"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "healthDeduction",
+        "type": "number",
+        "description": "Per-period health premium",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "MARRIED and HEAD_OF_HOUSEHOLD both qualify for family rate",
+      "WAIVED employees pay zero premium",
+      "All rates are annual / 26 (bi-weekly)"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "Head of household on HMO",
+        "condition": "maritalStatus = HOH AND plan = HMO",
+        "expectedBehavior": "Use family HMO rate (same as MARRIED)"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 398,
+      "lineEnd": 420,
+      "involvedDataItems": [
+        "EMP-HEALTH-PLAN",
+        "EMP-MARRIED",
+        "WS-HEALTH-DED-AMT",
+        "WS-HEALTH-PPO-FAM",
+        "WS-PERIODS-PER-YEAR",
+        "WS-HEALTH-PPO-EE",
+        "EMP-HEAD-HOUSE",
+        "WS-HEALTH-HMO-FAM",
+        "WS-HEALTH-HMO-EE"
+      ],
+      "complexity": 2
+    }
+  },
+  {
+    "ruleId": "5db95cdd-06f4-4f35-a7ef-50eedd1707f0",
+    "cobolParagraph": "2340-CALC-401K-DED",
+    "boundedContext": "BenefitsDeduction",
+    "aggregateName": "BenefitsCalculator",
+    "serviceMethod": "calculate401kDeduction",
+    "description": "401(k) pre-tax contribution deducted as percentage of gross pay",
+    "businessLogic": "if 401kPercent > 0:\n  contribution = periodGross × 401kPercent ÷ 100",
+    "inputs": [
+      {
+        "name": "periodGross",
+        "type": "number",
+        "description": "Gross pay this period",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "retirement401kPercent",
+        "type": "number",
+        "description": "Employee 401k election %",
+        "cobolField": "EMP-401K-PERCENT",
+        "constraints": [
+          ">= 0",
+          "<= 100"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "retirement401kDeduction",
+        "type": "number",
+        "description": "401(k) pre-tax deduction",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "IRS annual limit not enforced in COBOL (must add in Phase 3)",
+      "401k is pre-tax: reduces taxable income for federal/state (NOT implemented in COBOL — emit W006)"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "No 401k election",
+        "condition": "401kPercent = 0",
+        "expectedBehavior": "contribution = 0; no deduction"
+      },
+      {
+        "scenario": "IRS limit breach",
+        "condition": "YTD contribution > $23,000",
+        "expectedBehavior": "Cap and emit compliance warning (new behavior in Phase 3)"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 448,
+      "lineEnd": 454,
+      "involvedDataItems": [
+        "EMP-401K-PERCENT",
+        "WS-401K-DED-AMT",
+        "WS-PERIOD-GROSS"
+      ],
+      "complexity": 3
+    }
+  },
+  {
+    "ruleId": "c3625400-747d-48af-a1cb-a5bd307b9880",
+    "cobolParagraph": "2350-CALC-UNION-DUES",
+    "boundedContext": "BenefitsDeduction",
+    "aggregateName": "BenefitsCalculator",
+    "serviceMethod": "calculateUnionDues",
+    "description": "Fixed bi-weekly union dues deduction based on union affiliation code",
+    "businessLogic": "UAW: unionDues = $35\nIBT: unionDues = $42.5\nSEIU: unionDues = $28.75\nNONE: unionDues = $0",
+    "inputs": [
+      {
+        "name": "unionCode",
+        "type": "enum",
+        "description": "Union affiliation code",
+        "cobolField": "EMP-UNION-CODE",
+        "enumValues": [
+          "UAW",
+          "IBT",
+          "SEIU",
+          "NONE"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "unionDues",
+        "type": "number",
+        "description": "Fixed bi-weekly union dues",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "Union dues are fixed amounts, not percentage-based"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "Non-union employee",
+        "condition": "unionCode = NONE or not in registry",
+        "expectedBehavior": "unionDues = 0.00"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 454,
+      "lineEnd": 466,
+      "involvedDataItems": [
+        "EMP-UNION-CODE",
+        "WS-UNION-UAW-RATE",
+        "WS-UNION-DUES-AMT",
+        "WS-UNION-IBT-RATE",
+        "WS-UNION-SEIU-RATE"
+      ],
+      "complexity": 2
+    }
+  },
+  {
+    "ruleId": "3506d3a3-76cf-4443-85a2-72cbf75f3ffe",
+    "cobolParagraph": "2400-CALCULATE-NET-PAY",
+    "boundedContext": "PayrollOutput",
+    "aggregateName": "NetPayCalculator",
+    "serviceMethod": "calculateNetPay",
+    "description": "Final net pay = gross minus all taxes and benefit deductions, floored at zero",
+    "businessLogic": "totalDeductions = federalTax + stateTax + socialSecurity + medicare\n                + healthDed + dentalDed + visionDed + 401kDed + unionDues\nnetPay = max(0, grossPay - totalDeductions)",
+    "inputs": [
+      {
+        "name": "grossPay",
+        "type": "number",
+        "description": "Period gross pay",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "federalTax",
+        "type": "number",
+        "description": "Federal withholding",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "stateTax",
+        "type": "number",
+        "description": "State withholding",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "socialSecurity",
+        "type": "number",
+        "description": "SS/OASDI withholding",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "medicare",
+        "type": "number",
+        "description": "Medicare withholding",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "totalBenefitDeductions",
+        "type": "number",
+        "description": "Sum of all benefit deductions",
+        "constraints": [
+          ">= 0"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "netPay",
+        "type": "number",
+        "description": "Take-home pay",
+        "constraints": [
+          ">= 0"
+        ]
+      },
+      {
+        "name": "checkNumber",
+        "type": "string",
+        "description": "Sequential check number",
+        "constraints": [
+          "> 0"
+        ]
+      }
+    ],
+    "invariants": [
+      "Net pay is NEVER negative (floored at 0)",
+      "Negative net pay condition is counted as an error in WS-RECORDS-ERR"
+    ],
+    "edgeCases": [
+      {
+        "scenario": "Total deductions exceed gross",
+        "condition": "totalDeductions > grossPay",
+        "expectedBehavior": "netPay = 0; increment error counter; do NOT crash"
+      }
+    ],
+    "cobolOrigin": {
+      "lineStart": 466,
+      "lineEnd": 482,
+      "involvedDataItems": [
+        "WS-TOTAL-DED",
+        "WS-FEDERAL-TAX-AMT",
+        "WS-STATE-TAX-AMT",
+        "WS-SOCIAL-SEC-AMT",
+        "WS-MEDICARE-AMT",
+        "WS-HEALTH-DED-AMT",
+        "WS-DENTAL-DED-AMT",
+        "WS-VISION-DED-AMT",
+        "WS-401K-DED-AMT",
+        "WS-UNION-DUES-AMT",
+        "WS-NET-PAY-AMT",
+        "WS-PERIOD-GROSS",
+        "WS-RECORDS-ERR",
+        "WS-ERR-MSG",
+        "WS-CHECK-NUMBER"
+      ],
+      "complexity": 3
+    }
+  }
+]

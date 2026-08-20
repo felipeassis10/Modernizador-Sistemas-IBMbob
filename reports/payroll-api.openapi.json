@@ -1,0 +1,878 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Payroll Engine API",
+    "version": "1.0.0",
+    "description": "Cloud-native REST API modernized from PAYROLL-ENGINE.cbl (Legacy Systems Corp, 1987). Implements gross-to-net payroll calculation as decomposed microservices following DDD Bounded Contexts and Clean Architecture.",
+    "contact": {
+      "name": "COBOL Modernizer Pipeline",
+      "email": "modernization@enterprise.io"
+    },
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development"
+    },
+    {
+      "url": "https://api.payroll.enterprise.io/v1",
+      "description": "Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "PayrollOutput",
+      "description": "Full gross-to-net orchestration (replaces PAYROLL-ENGINE main loop)"
+    },
+    {
+      "name": "GrossPayCalculation",
+      "description": "Gross pay calculation — salaried, hourly (OT), contract (BC: GrossPayCalculation)"
+    },
+    {
+      "name": "TaxCalculation",
+      "description": "Federal progressive tax, state flat tax, FICA/Medicare (BC: TaxCalculation)"
+    },
+    {
+      "name": "BenefitsDeduction",
+      "description": "Health/dental/vision/401k/union deductions (BC: BenefitsDeduction)"
+    }
+  ],
+  "paths": {
+    "/payroll/calculate": {
+      "post": {
+        "operationId": "calculatePayroll",
+        "summary": "Calculate full gross-to-net payroll for one employee",
+        "description": "Orchestrates GrossPayCalculation → TaxCalculation → BenefitsDeduction → NetPayCalculation. Replaces the full PAYROLL-ENGINE.cbl PROCEDURE DIVISION flow.",
+        "tags": [
+          "PayrollOutput"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculatePayrollRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payroll calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business rule violation (e.g. negative net pay)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payroll/gross": {
+      "post": {
+        "operationId": "calculateGrossPay",
+        "summary": "Calculate gross pay only (GrossPayCalculation bounded context)",
+        "description": "Replaces paragraphs 2100/2110/2120/2130. Handles SALARIED, HOURLY (with OT), and CONTRACT pay types.",
+        "tags": [
+          "GrossPayCalculation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "employee",
+                  "timeCard"
+                ],
+                "properties": {
+                  "employee": {
+                    "$ref": "#/components/schemas/Employee"
+                  },
+                  "timeCard": {
+                    "$ref": "#/components/schemas/TimeCard"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Gross pay calculated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrossPayResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payroll/tax": {
+      "post": {
+        "operationId": "calculateTax",
+        "summary": "Calculate all taxes (TaxCalculation bounded context)",
+        "description": "Replaces paragraphs 2200/2210/2211/2220/2230. Federal progressive + state flat + FICA.",
+        "tags": [
+          "TaxCalculation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "employee",
+                  "periodGross",
+                  "ytdGross",
+                  "taxYear"
+                ],
+                "properties": {
+                  "employee": {
+                    "$ref": "#/components/schemas/Employee"
+                  },
+                  "periodGross": {
+                    "type": "number",
+                    "format": "double",
+                    "description": "Gross pay this period"
+                  },
+                  "ytdGross": {
+                    "type": "number",
+                    "format": "double",
+                    "description": "YTD gross before this period"
+                  },
+                  "taxYear": {
+                    "type": "integer",
+                    "description": "Tax year for bracket lookup"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tax calculated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payroll/benefits": {
+      "post": {
+        "operationId": "calculateBenefits",
+        "summary": "Calculate benefit deductions (BenefitsDeduction bounded context)",
+        "description": "Replaces paragraphs 2300/2310/2320/2330/2340/2350. Health/dental/vision/401k/union.",
+        "tags": [
+          "BenefitsDeduction"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "employee",
+                  "periodGross"
+                ],
+                "properties": {
+                  "employee": {
+                    "$ref": "#/components/schemas/Employee"
+                  },
+                  "periodGross": {
+                    "type": "number",
+                    "format": "double",
+                    "description": "Gross pay this period (for 401k% calculation)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Benefits calculated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenefitsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tax/brackets": {
+      "get": {
+        "operationId": "getTaxBrackets",
+        "summary": "List tax brackets for a given year and filing status",
+        "description": "Reads from TAX-TABLE-FILE equivalent (TaxBracketRepository). Replaces 2211-LOOKUP-TAX-BRACKET.",
+        "tags": [
+          "TaxCalculation"
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Tax year"
+          },
+          {
+            "name": "filingStatus",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "S",
+                "M",
+                "H"
+              ]
+            },
+            "description": "Filing status"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tax brackets for year+status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaxBracket"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No brackets found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Employee": {
+        "type": "object",
+        "description": "Employee master record — maps from EMPLOYEE-FILE (EMP-* COBOL fields)",
+        "required": [
+          "id",
+          "ssn",
+          "name",
+          "payType",
+          "taxState",
+          "maritalStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique employee identifier (EMP-ID)"
+          },
+          "ssn": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{2}-\\d{4}$",
+            "description": "SSN (masked in responses)"
+          },
+          "name": {
+            "$ref": "#/components/schemas/EmployeeName"
+          },
+          "department": {
+            "type": "string",
+            "description": "Department code (EMP-DEPARTMENT)"
+          },
+          "jobCode": {
+            "type": "string",
+            "description": "Job classification code (EMP-JOB-CODE)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "TERMINATED"
+            ],
+            "description": "Employment status"
+          },
+          "payType": {
+            "type": "string",
+            "enum": [
+              "SALARIED",
+              "HOURLY",
+              "CONTRACT"
+            ],
+            "description": "Pay type (EMP-PAY-TYPE)"
+          },
+          "baseSalary": {
+            "type": "number",
+            "format": "double",
+            "description": "Annual base salary in USD (EMP-BASE-SALARY). Constraints: > 0 for SALARIED/CONTRACT"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Hourly rate (EMP-HOURLY-RATE). Constraints: > 0 for HOURLY"
+          },
+          "overtimeRate": {
+            "type": "number",
+            "format": "double",
+            "description": "OT base rate (EMP-OVERTIME-RATE; OT = rate × 1.5). Constraints: > 0 for HOURLY"
+          },
+          "hireDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Hire date (ISO-8601)"
+          },
+          "taxState": {
+            "type": "string",
+            "enum": [
+              "CA",
+              "NY",
+              "TX",
+              "FL",
+              "IL",
+              "OH"
+            ],
+            "description": "State of tax domicile"
+          },
+          "federalExemptions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "description": "W-4 federal allowances (EMP-FEDERAL-EXEMPT)"
+          },
+          "stateExemptions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "description": "State allowances (EMP-STATE-EXEMPT)"
+          },
+          "maritalStatus": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "MARRIED",
+              "HEAD_OF_HOUSEHOLD"
+            ],
+            "description": "Marital / coverage status (EMP-MARITAL-STATUS)"
+          },
+          "healthPlan": {
+            "type": "string",
+            "enum": [
+              "PPO",
+              "HMO",
+              "WAIVED"
+            ],
+            "description": "Health plan code (EMP-HEALTH-PLAN)"
+          },
+          "dentalPlan": {
+            "type": "boolean",
+            "description": "Dental coverage enrolled (EMP-DENTAL-PLAN)"
+          },
+          "visionPlan": {
+            "type": "boolean",
+            "description": "Vision coverage enrolled (EMP-VISION-PLAN)"
+          },
+          "retirement401kPercent": {
+            "type": "number",
+            "format": "double",
+            "description": "401(k) contribution percent (EMP-401K-PERCENT). Constraints: >= 0; <= 100"
+          },
+          "unionCode": {
+            "type": "string",
+            "enum": [
+              "UAW",
+              "IBT",
+              "SEIU",
+              "NONE"
+            ],
+            "description": "Union affiliation (EMP-UNION-CODE)"
+          }
+        }
+      },
+      "EmployeeName": {
+        "type": "object",
+        "required": [
+          "last",
+          "first"
+        ],
+        "properties": {
+          "last": {
+            "type": "string",
+            "description": "Last name (EMP-LAST-NAME)"
+          },
+          "first": {
+            "type": "string",
+            "description": "First name (EMP-FIRST-NAME)"
+          },
+          "middleInitial": {
+            "type": "string",
+            "maxLength": 1,
+            "description": "Middle initial (EMP-MIDDLE-INIT)"
+          }
+        }
+      },
+      "TimeCard": {
+        "type": "object",
+        "description": "Time card input — replaces COBOL ACCEPT from TIME-CARD-INPUT",
+        "required": [
+          "employeeId",
+          "payPeriod",
+          "totalHours"
+        ],
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "description": "Employee ID reference"
+          },
+          "payPeriod": {
+            "$ref": "#/components/schemas/PayPeriod"
+          },
+          "totalHours": {
+            "type": "number",
+            "format": "double",
+            "description": "Total hours worked this period. Constraints: >= 0; <= 336"
+          }
+        }
+      },
+      "PayPeriod": {
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "year",
+          "periodNumber"
+        ],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "description": "Pay period start date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "description": "Pay period end date"
+          },
+          "year": {
+            "type": "integer",
+            "description": "Calendar year"
+          },
+          "periodNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26,
+            "description": "Bi-weekly period number (1–26)"
+          }
+        }
+      },
+      "CalculatePayrollRequest": {
+        "type": "object",
+        "description": "Full payroll calculation request — combines EMPLOYEE-FILE + TIME-CARD-INPUT + YTD context",
+        "required": [
+          "employee",
+          "timeCard",
+          "ytdGross",
+          "taxYear"
+        ],
+        "properties": {
+          "employee": {
+            "$ref": "#/components/schemas/Employee"
+          },
+          "timeCard": {
+            "$ref": "#/components/schemas/TimeCard"
+          },
+          "ytdGross": {
+            "type": "number",
+            "format": "double",
+            "description": "Year-to-date gross before this period (WS-ANNUAL-GROSS-YTD). Constraints: >= 0"
+          },
+          "taxYear": {
+            "type": "integer",
+            "description": "Tax year for bracket lookup (TAX-TABLE-FILE key)"
+          }
+        }
+      },
+      "GrossPayResult": {
+        "type": "object",
+        "description": "Output of GrossPayCalculation bounded context",
+        "required": [
+          "employeeId",
+          "regularHours",
+          "overtimeHours",
+          "regularPay",
+          "overtimePay",
+          "grossPay"
+        ],
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "description": "Employee ID"
+          },
+          "regularHours": {
+            "type": "number",
+            "format": "double",
+            "description": "Hours at regular rate (PAY-REGULAR-HOURS)"
+          },
+          "overtimeHours": {
+            "type": "number",
+            "format": "double",
+            "description": "Hours at OT rate (PAY-OVERTIME-HOURS)"
+          },
+          "regularPay": {
+            "type": "number",
+            "format": "double",
+            "description": "Regular earnings"
+          },
+          "overtimePay": {
+            "type": "number",
+            "format": "double",
+            "description": "Overtime earnings"
+          },
+          "grossPay": {
+            "type": "number",
+            "format": "double",
+            "description": "Total gross pay (PAY-GROSS)"
+          }
+        }
+      },
+      "TaxResult": {
+        "type": "object",
+        "description": "Output of TaxCalculation bounded context",
+        "required": [
+          "employeeId",
+          "taxableIncome",
+          "federalTax",
+          "stateTax",
+          "socialSecurity",
+          "medicare",
+          "totalTax"
+        ],
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "description": "Employee ID"
+          },
+          "taxableIncome": {
+            "type": "number",
+            "format": "double",
+            "description": "Income after exemptions (WS-TAXABLE-INCOME)"
+          },
+          "federalTax": {
+            "type": "number",
+            "format": "double",
+            "description": "Federal withholding (PAY-FEDERAL-TAX)"
+          },
+          "stateTax": {
+            "type": "number",
+            "format": "double",
+            "description": "State withholding (PAY-STATE-TAX)"
+          },
+          "socialSecurity": {
+            "type": "number",
+            "format": "double",
+            "description": "OASDI withholding (PAY-SOCIAL-SEC)"
+          },
+          "medicare": {
+            "type": "number",
+            "format": "double",
+            "description": "Medicare withholding (PAY-MEDICARE)"
+          },
+          "totalTax": {
+            "type": "number",
+            "format": "double",
+            "description": "Sum of all taxes"
+          }
+        }
+      },
+      "BenefitsResult": {
+        "type": "object",
+        "description": "Output of BenefitsDeduction bounded context",
+        "required": [
+          "employeeId",
+          "healthDeduction",
+          "dentalDeduction",
+          "visionDeduction",
+          "retirement401kDeduction",
+          "unionDues",
+          "totalDeductions"
+        ],
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "description": "Employee ID"
+          },
+          "healthDeduction": {
+            "type": "number",
+            "format": "double",
+            "description": "Health premium deduction (PAY-HEALTH-DED)"
+          },
+          "dentalDeduction": {
+            "type": "number",
+            "format": "double",
+            "description": "Dental premium deduction (PAY-DENTAL-DED)"
+          },
+          "visionDeduction": {
+            "type": "number",
+            "format": "double",
+            "description": "Vision premium deduction (PAY-VISION-DED)"
+          },
+          "retirement401kDeduction": {
+            "type": "number",
+            "format": "double",
+            "description": "401(k) contribution (PAY-401K-DED)"
+          },
+          "unionDues": {
+            "type": "number",
+            "format": "double",
+            "description": "Union dues deduction (PAY-UNION-DUES)"
+          },
+          "totalDeductions": {
+            "type": "number",
+            "format": "double",
+            "description": "Sum of all benefit deductions"
+          }
+        }
+      },
+      "PayrollResult": {
+        "type": "object",
+        "description": "Complete payroll calculation result — replaces PAYROLL-RECORD (PAYFILE)",
+        "required": [
+          "employeeId",
+          "payPeriod",
+          "checkNumber",
+          "gross",
+          "tax",
+          "benefits",
+          "netPay"
+        ],
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "description": "Employee ID (PAY-EMP-ID)"
+          },
+          "payPeriod": {
+            "$ref": "#/components/schemas/PayPeriod"
+          },
+          "checkNumber": {
+            "type": "string",
+            "description": "Sequential check number (PAY-CHECK-NUM)"
+          },
+          "gross": {
+            "$ref": "#/components/schemas/GrossPayResult"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/TaxResult"
+          },
+          "benefits": {
+            "$ref": "#/components/schemas/BenefitsResult"
+          },
+          "netPay": {
+            "type": "number",
+            "format": "double",
+            "description": "Net take-home pay (PAY-NET). Constraints: >= 0"
+          }
+        }
+      },
+      "PayrollCalculatedEvent": {
+        "type": "object",
+        "description": "Domain event emitted after successful payroll calculation",
+        "required": [
+          "eventId",
+          "occurredAt",
+          "programId",
+          "payload"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique event identifier"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Event timestamp (ISO-8601)"
+          },
+          "programId": {
+            "type": "string",
+            "description": "Originating program ID (PAYROLL-ENGINE — for traceability)"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayrollResult"
+          }
+        }
+      },
+      "TaxBracket": {
+        "type": "object",
+        "description": "Tax bracket record — maps from TAX-TABLE-FILE (TAX-* fields)",
+        "required": [
+          "year",
+          "filingStatus",
+          "bracketNumber",
+          "incomeFrom",
+          "incomeTo",
+          "rate",
+          "baseAmount"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "description": "Tax year (TAX-YEAR)"
+          },
+          "filingStatus": {
+            "type": "string",
+            "enum": [
+              "S",
+              "M",
+              "H"
+            ],
+            "description": "Filing status (TAX-FILING-STATUS)"
+          },
+          "bracketNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Bracket index (TAX-BRACKET-NUM)"
+          },
+          "incomeFrom": {
+            "type": "number",
+            "format": "double",
+            "description": "Lower income bound (TAX-INCOME-FROM)"
+          },
+          "incomeTo": {
+            "type": "number",
+            "format": "double",
+            "description": "Upper income bound (TAX-INCOME-TO)"
+          },
+          "rate": {
+            "type": "number",
+            "format": "double",
+            "description": "Tax rate % (TAX-RATE). Constraints: >= 0; <= 100"
+          },
+          "baseAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Fixed tax at bracket floor (TAX-BASE-AMOUNT)"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Error code"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description"
+          },
+          "field": {
+            "type": "string",
+            "description": "Field that caused the error (for validation errors)"
+          },
+          "traceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Request trace ID"
+          }
+        }
+      }
+    }
+  }
+}
